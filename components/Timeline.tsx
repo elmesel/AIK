@@ -11,6 +11,7 @@ export interface TimelineEvent {
   title: string;
   summary: string;
   category: TimelineCategory;
+  type?: 'appointment' | 'departure' | 'other';
 }
 
 interface TimelineProps {

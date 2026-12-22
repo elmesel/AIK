@@ -10,6 +10,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Björn Wesström lämnar som vd och klubbdirektör',
     summary: 'Efter många år i ledande roller väljer Björn Wesström att avsluta sin tjänst som vd och klubbdirektör under sommaren.',
     category: 'Klubbledning',
+    type: 'departure',
   },
   {
     id: '2021-2',
@@ -18,6 +19,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Fredrik Söderberg blir tillförordnad vd',
     summary: 'Fredrik Söderberg kliver in som tillförordnad vd och klubbdirektör i väntan på en permanent rekrytering.',
     category: 'Klubbledning',
+    type: 'other',
   },
   {
     id: '2022-1',
@@ -26,6 +28,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Manuel Lindberg tillträder som vd och klubbdirektör',
     summary: 'Manuel Lindberg tillträder som ordinarie vd och klubbdirektör för AIK Fotboll efter att ha rekryterats till rollen.',
     category: 'Klubbledning',
+    type: 'appointment',
   },
   {
     id: '2023-1',
@@ -34,6 +37,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Manuel Lindberg går på tjänstledighet',
     summary: 'Manuel Lindberg går tillfälligt på tjänstledighet och Fredrik Söderberg tar över som tillförordnad vd under frånvaron.',
     category: 'Klubbledning',
+    type: 'other',
   },
   {
     id: '2023-2',
@@ -42,6 +46,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Manuel Lindberg återgår som vd',
     summary: 'Manuel Lindberg återgår i tjänst efter sin tjänstledighet och återtar rollen som vd för AIK Fotboll.',
     category: 'Klubbledning',
+    type: 'other',
   },
   {
     id: '2023-3',
@@ -50,6 +55,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Manuel Lindberg lämnar AIK',
     summary: 'Manuel Lindberg lämnar uppdraget som vd och klubbdirektör. Fredrik Söderberg går åter in som tillförordnad vd och klubbdirektör.',
     category: 'Klubbledning',
+    type: 'departure',
   },
   {
     id: '2023-4',
@@ -58,6 +64,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Fredrik Söderberg blir ordinarie vd',
     summary: 'Fredrik Söderberg utses till ordinarie vd och klubbdirektör för AIK Fotboll efter att tidigare ha varit tillförordnad.',
     category: 'Klubbledning',
+    type: 'appointment',
   },
   {
     id: '2026-1',
@@ -66,6 +73,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Fredrik Söderberg lämnar som vd och klubbdirektör',
     summary: 'AIK meddelar att Fredrik Söderberg ska lämna sina uppdrag som vd och klubbdirektör. Han kvarstår tills en efterträdare är på plats.',
     category: 'Klubbledning',
+    type: 'departure',
   },
   {
     id: '2026-2',
@@ -74,6 +82,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Christer Abrahamsson rekryteras som ny vd',
     summary: 'AIK meddelar att Christer Abrahamsson rekryterats som ny vd och klubbdirektör för AIK Fotboll.',
     category: 'Klubbledning',
+    type: 'other',
   },
   {
     id: '2026-3',
@@ -82,6 +91,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Christer Abrahamsson tillträder som vd och klubbdirektör',
     summary: 'Christer Abrahamsson tillträder officiellt som vd och klubbdirektör och ersätter Fredrik Söderberg.',
     category: 'Klubbledning',
+    type: 'appointment',
   },
 
   // Huvudtränare
@@ -94,6 +104,7 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Efter svaga sportsliga resultat under sommaren entledigas chefstränare Bartosz Grzelak och Henok Goitom utses till tillförordnad huvudtränare.',
     category: 'Huvudtränare',
+    type: 'departure',
   },
   {
     id: '2023-5',
@@ -102,6 +113,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Andreas Brännström ny chefstränare',
     summary: 'Andreas Brännström tillträder som ny huvudtränare för herrlaget inför säsongen 2023.',
     category: 'Huvudtränare',
+    type: 'appointment',
   },
   {
     id: '2023-6',
@@ -110,6 +122,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Andreas Brännström sparkas – Henning Berg tar över',
     summary: 'Med AIK i bottenstriden entledigas Andreas Brännström och norrmannen Henning Berg anställs som ny chefstränare.',
     category: 'Huvudtränare',
+    type: 'appointment',
   },
   {
     id: '2024-1',
@@ -118,6 +131,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Henning Berg avgår – Henok Goitom blir interimtränare',
     summary: 'Henning Berg lämnar chefstränaruppdraget på eget initiativ under sommaruppehållet och Henok Goitom rycker återigen in tillfälligt.',
     category: 'Huvudtränare',
+    type: 'departure',
   },
   {
     id: '2024-2',
@@ -126,6 +140,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Mikkjal Thomassen anställs som chefstränare',
     summary: 'Färöingen Mikkjal Thomassen köps loss från norska Fredrikstad och tar över som permanent huvudtränare.',
     category: 'Huvudtränare',
+    type: 'appointment',
   },
   {
     id: '2026-4',
@@ -134,6 +149,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Mikkjal Thomassen lämnar chefstränarposten',
     summary: 'Mikkjal Thomassen och AIK går skilda vägar i januari inför uppstarten av säsongen 2026.',
     category: 'Huvudtränare',
+    type: 'departure',
   },
   {
     id: '2026-5',
@@ -142,6 +158,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'José Riveiro utses till ny chefstränare',
     summary: 'Spanjoren José Riveiro ansluter från Orlando Pirates för att leda herrlaget under 2026.',
     category: 'Huvudtränare',
+    type: 'appointment',
   },
   {
     id: '2026-6',
@@ -151,11 +168,11 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Chefstränare José Riveiro avgår på eget önskemål efter en säsong. Samtidigt lämnar assisterande tränare Sergio Almenara och fystränare Michel Bellver.',
     category: 'Huvudtränare',
+    type: 'departure',
   },
 
   // Styrelse
 
-  // 2021
   {
     id: 'board-2021-1',
     year: 2021,
@@ -163,9 +180,8 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Robert Falck leder styrelsen',
     summary: 'Robert Falck (tillträdd 2019) innehar uppdraget som styrelseordförande i både AIK Fotbollsförening och AIK Fotboll AB.',
     category: 'Styrelse',
+    type: 'other',
   },
-
-  // 2023
   {
     id: 'board-2023-1',
     year: 2023,
@@ -174,9 +190,8 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Efter en turbulent och kritiserad säsong meddelar styrelseordförande Robert Falck att han lämnar sitt uppdrag i samband med årsmötet våren 2024.',
     category: 'Styrelse',
+    type: 'departure',
   },
-
-  // 2024
   {
     id: 'board-2024-1',
     year: 2024,
@@ -184,9 +199,8 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Mikael Jomer väljs till ny styrelseordförande',
     summary: 'Mikael Jomer väljs vid årsmötet och efterträder Robert Falck som ordförande i AIK Fotbollsförening och AIK Fotboll AB.',
     category: 'Styrelse',
+    type: 'appointment',
   },
-
-  // 2026
   {
     id: 'board-2026-1',
     year: 2026,
@@ -195,11 +209,11 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Efter besked om att valberedningen inte avser nominera honom för omval avgår Mikael Jomer med omedelbar verkan. Vice ordförande Andreas Sand kliver in som ny ordförande i både bolaget och föreningen.',
     category: 'Styrelse',
+    type: 'appointment',
   },
 
   // Sportslig ledning
 
-  // 2021
   {
     id: 'sport-2021-1',
     year: 2021,
@@ -207,9 +221,8 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Henrik Jurelius leder den sportsliga verksamheten',
     summary: 'Henrik Jurelius (tillträdd 2020) innehar rollen som sportchef för herrlaget under hela säsongen 2021.',
     category: 'Sportslig ledning',
+    type: 'other',
   },
-
-  // 2022
   {
     id: 'sport-2022-1',
     year: 2022,
@@ -217,6 +230,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Henrik Jurelius lämnar rollen som sportchef',
     summary: 'AIK och sportchefen Henrik Jurelius går skilda vägar efter säsongen. Vd Manuel Lindberg tar över som tillförordnad sportchef.',
     category: 'Sportslig ledning',
+    type: 'departure',
   },
   {
     id: 'sport-2022-2',
@@ -226,9 +240,8 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Vd och klubbdirektör Manuel Lindberg kliver in som tillförordnad sportchef och leder vinterfönstret 2022/2023 i väntan på en permanent rekrytering.',
     category: 'Sportslig ledning',
+    type: 'other',
   },
-
-  // 2023
   {
     id: 'sport-2023-1',
     year: 2023,
@@ -237,6 +250,7 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Norrmannen Thomas Berntsen rekryteras från Sarpsborg 08 som ny permanent sportchef och avlöser därmed Manuel Lindberg från den sportsliga rollen.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
   {
     id: 'sport-2023-2',
@@ -245,9 +259,8 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Fredrik Wisur Hansen anställs som chefsscout',
     summary: 'Fredrik Wisur Hansen knyts till klubben för att leda och modernisera scoutingverksamheten under Thomas Berntsen.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
-
-  // 2024
   {
     id: 'sport-2024-1',
     year: 2024,
@@ -255,9 +268,8 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Herish Sadi ny chefsscout för herrlaget',
     summary: 'Herish Sadi tillträder rollen som Chief Scout (chefsscout) för herrlaget i AIK Fotbolls scoutingorganisation.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
-
-  // 2025
   {
     id: 'sport-2025-1',
     year: 2025,
@@ -266,6 +278,7 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'AIK entledigar sportchefen Thomas Berntsen strax före den allsvenska premiären och beslutar att dela upp sportchefsansvaret i tre roller.',
     category: 'Sportslig ledning',
+    type: 'departure',
   },
   {
     id: 'sport-2025-2',
@@ -274,6 +287,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Jeremy Steele tillträder som strategichef (Head of Strategy)',
     summary: 'Jeremy Steele tar plats i den nya sportsliga ledningen med ansvar för långsiktig strategi, metodik och datadriven analys.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
   {
     id: 'sport-2025-3',
@@ -282,6 +296,7 @@ export const timelineEvents: TimelineEvent[] = [
     title: 'Fredrik Wisur Hansen blir rekryteringschef (Head of Recruitment)',
     summary: 'Tidigare chefsscouten Fredrik Wisur Hansen får utökat mandat och tar över ansvaret för spelarrekrytering i den nya ledningsmodellen.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
   {
     id: 'sport-2025-4',
@@ -291,9 +306,8 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Det står klart att Fredrik Wisur Hansen lämnar vid årsskiftet och att finländaren Miika Takkula (närmast från Ilves) rekryteras som ny rekryteringschef.',
     category: 'Sportslig ledning',
+    type: 'departure',
   },
-
-  // 2026
   {
     id: 'sport-2026-1',
     year: 2026,
@@ -302,6 +316,7 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Miika Takkula påbörjar sitt uppdrag som Head of Recruitment och utgör tillsammans med strategichef Jeremy Steele och chefstränaren den sportsliga ledningen.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
   {
     id: 'sport-2026-2',
@@ -311,5 +326,6 @@ export const timelineEvents: TimelineEvent[] = [
     summary:
       'Tidigare lagkaptenen Alexander Milošević återvänder till AIK Fotboll i en ny roll med ansvar för scouting och rekrytering på akademisidan.',
     category: 'Sportslig ledning',
+    type: 'appointment',
   },
 ];
