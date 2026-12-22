@@ -1,17 +1,5 @@
 import Timeline, { type TimelineEvent } from '@/components/Timeline';
-
-const sampleEvents: TimelineEvent[] = [
-  // 2021
-
-  {
-    id: '2021-1',
-    year: 2021,
-    date: '2021-06-30',
-    title: 'Björn Wesström lämnar som vd och klubbdirektör',
-    summary: 'Efter många år i ledande roller väljer Björn Wesström att avsluta sin tjänst som vd och klubbdirektör under sommaren.',
-    category: 'Klubbledning',
-  },
-];
+import { timelineEvents } from '@/data/timelineEvents';
 
 export default function Home() {
   return (
@@ -21,7 +9,7 @@ export default function Home() {
         <p className='mt-4 max-w-2xl text-lg text-gray-600'>Här presenteras betydande ledarförändringar inom AIK fotboll herr från 2021 och framåt</p>
         <section>
           <div className='mt-8'>
-            <Timeline events={sampleEvents} startYear={2021} yearsCount={6} />
+            <Timeline events={timelineEvents} startYear={2021} yearsCount={6} />
           </div>
         </section>
       </div>
