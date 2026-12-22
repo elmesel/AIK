@@ -1,5 +1,5 @@
 'use client';
-
+import ClubChart from '@/components/ClubChart';
 import Timeline from '@/components/Timeline';
 import { timelineEvents } from '@/data/timelineEvents';
 import { useState } from 'react';
@@ -31,7 +31,7 @@ export default function Home() {
           </button>
         </div>
 
-        <section className='mt-8'>{open ? <Timeline events={timelineEvents} startYear={2021} yearsCount={6} /> : <div></div>}</section>
+        <section className='mt-8'>{open ? <Timeline events={timelineEvents} startYear={2021} yearsCount={6} /> : <ClubChart />}</section>
       </div>
     </main>
   );

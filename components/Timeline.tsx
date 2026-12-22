@@ -159,9 +159,9 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                 </div>
 
                 {/* Vertical staple for many events same year */}
-                <div className='max-h-[420px] space-y-3 overflow-y-auto pr-1'>
+                <div className='max-h-105 space-y-3 overflow-y-auto pr-1'>
                   {yearEvents.length === 0 ? (
-                    <div className='rounded-lg border border-dashed border-white/15 bg-white/[0.02] p-4 text-xs text-white/45'>
+                    <div className='rounded-lg border border-dashed border-white/15 bg-white/2 p-4 text-xs text-white/45'>
                       Inga händelser i detta filter.
                     </div>
                   ) : (
@@ -175,7 +175,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                           className={`block w-full rounded-lg border p-3.5 text-left transition ${
                             isSelected
                               ? 'border-accent bg-white/10 ring-1 ring-accent'
-                              : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
+                              : 'border-white/10 bg-white/4 hover:border-white/25 hover:bg-white/8'
                           }`}
                         >
                           <div className='flex items-center justify-between gap-2 text-[11px] text-white/65'>
