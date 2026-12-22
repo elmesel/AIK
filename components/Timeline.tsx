@@ -1,0 +1,221 @@
+'use client';
+
+import { useMemo, useRef, useState } from 'react';
+
+export type TimelineCategory = 'Klubbledning' | 'Huvudtränare' | 'Sportslig ledning' | 'Scouting' | 'Styrelse';
+
+export interface TimelineEvent {
+  id: string;
+  year: number;
+  date: string;
+  title: string;
+  summary: string;
+  category: TimelineCategory;
+}
+
+interface TimelineProps {
+  events: TimelineEvent[];
+  startYear?: number;
+  yearsCount?: number;
+}
+
+const CATEGORIES: Array<'Alla' | TimelineCategory> = ['Alla', 'Styrelse', 'Klubbledning', 'Sportslig ledning', 'Huvudtränare'];
+
+export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: TimelineProps) {
+  const [selectedCategory, setSelectedCategory] = useState<'Alla' | TimelineCategory>('Alla');
+  const [activeYear, setActiveYear] = useState<number>(startYear);
+  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
+
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const yearRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  const years = useMemo(() => Array.from({ length: yearsCount }, (_, idx) => startYear + idx), [startYear, yearsCount]);
+
+  const eventsByYear = useMemo(() => {
+    const map = new Map<number, TimelineEvent[]>();
+    for (const y of years) map.set(y, []);
+
+    const filtered = selectedCategory === 'Alla' ? events : events.filter((e) => e.category === selectedCategory);
+
+    for (const ev of filtered) {
+      if (!map.has(ev.year)) continue;
+      map.get(ev.year)!.push(ev);
+    }
+
+    for (const [, list] of map) {
+      list.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    return map;
+  }, [events, years, selectedCategory]);
+
+  const scrollToYear = (year: number) => {
+    setActiveYear(year);
+    const container = trackRef.current;
+    const target = yearRefs.current[year];
+    if (!container || !target) return;
+
+    container.scrollTo({
+      left: Math.max(0, target.offsetLeft - 24),
+      behavior: 'smooth',
+    });
+  };
+
+  const scrollByAmount = (delta: number) => {
+    trackRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  return (
+    <section className='w-full space-y-6 text-ink'>
+      {/* Years and arrow buttons */}
+      <div className='flex flex-wrap items-center justify-between gap-4'>
+        <div className='flex flex-wrap items-center gap-1.5' role='tablist' aria-label='Hoppa till år'>
+          {years.map((year) => {
+            const count = eventsByYear.get(year)?.length ?? 0;
+            const isActive = activeYear === year;
+            return (
+              <button
+                key={year}
+                type='button'
+                onClick={() => scrollToYear(year)}
+                className={`rounded-md border px-3 py-1.5 text-sm font-medium transition ${
+                  isActive ? 'border-accent-dark bg-accent text-ink' : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
+                }`}
+              >
+                {year}
+                <span className='ml-1.5 text-xs opacity-75'>({count})</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className='flex items-center gap-2'>
+          <button
+            type='button'
+            onClick={() => scrollByAmount(-520)}
+            className='rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
+          >
+            ← Bakåt
+          </button>
+          <button
+            type='button'
+            onClick={() => scrollByAmount(520)}
+            className='rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
+          >
+            Framåt →
+          </button>
+        </div>
+      </div>
+
+      {/* Cateogory-filter */}
+      <div className='flex flex-wrap items-center gap-2'>
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            type='button'
+            onClick={() => setSelectedCategory(cat)}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              selectedCategory === cat
+                ? 'border-ink bg-anthracite text-accent'
+                : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Horizontal timeline in anthracit */}
+      <div ref={trackRef} className='relative overflow-x-auto rounded-xl bg-anthracite p-6 text-white shadow-sm'>
+        <div className='relative flex min-w-max items-start gap-8 pb-4'>
+          {/* Horizontal timeline-line */}
+          <div aria-hidden='true' className='pointer-events-none absolute top-5 right-0 left-0 h-px bg-white/15' />
+
+          {years.map((year) => {
+            const yearEvents = eventsByYear.get(year) ?? [];
+            const isActive = activeYear === year;
+
+            return (
+              <div
+                key={year}
+                ref={(el) => {
+                  yearRefs.current[year] = el;
+                }}
+                onMouseEnter={() => setActiveYear(year)}
+                className='relative flex w-80 shrink-0 flex-col gap-4'
+              >
+                {/* Years-node */}
+                <div className='relative z-10 flex items-center gap-3'>
+                  <span
+                    className={`inline-flex h-10 items-center rounded-full border px-4 text-sm font-bold transition ${
+                      isActive ? 'border-accent bg-accent text-ink' : 'border-white/20 bg-anthracite text-white'
+                    }`}
+                  >
+                    {year}
+                  </span>
+                  <span className='text-xs text-white/60'>
+                    {yearEvents.length} {yearEvents.length === 1 ? 'händelse' : 'händelser'}
+                  </span>
+                </div>
+
+                {/* Vertical staple for many events same year */}
+                <div className='max-h-[420px] space-y-3 overflow-y-auto pr-1'>
+                  {yearEvents.length === 0 ? (
+                    <div className='rounded-lg border border-dashed border-white/15 bg-white/[0.02] p-4 text-xs text-white/45'>
+                      Inga händelser i detta filter.
+                    </div>
+                  ) : (
+                    yearEvents.map((ev) => {
+                      const isSelected = selectedEvent?.id === ev.id;
+                      return (
+                        <button
+                          key={ev.id}
+                          type='button'
+                          onClick={() => setSelectedEvent(ev)}
+                          className={`block w-full rounded-lg border p-3.5 text-left transition ${
+                            isSelected
+                              ? 'border-accent bg-white/10 ring-1 ring-accent'
+                              : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          <div className='flex items-center justify-between gap-2 text-[11px] text-white/65'>
+                            <span>{ev.date}</span>
+                            <span className='rounded bg-white/10 px-1.5 py-0.5 font-medium text-white/90'>{ev.category}</span>
+                          </div>
+                          <h3 className='mt-1.5 font-display text-base font-semibold text-white'>{ev.title}</h3>
+                          <p className='mt-1 line-clamp-2 text-xs leading-relaxed text-white/70'>{ev.summary}</p>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Detailed view in antracit with yellow left edge */}
+      {selectedEvent && (
+        <div className='flex items-start justify-between gap-4 rounded-xl border-l-4 border-accent bg-anthracite p-5 text-white shadow-sm'>
+          <div>
+            <div className='flex items-center gap-2 text-xs font-semibold text-white/70'>
+              <span>{selectedEvent.date}</span>
+              <span>•</span>
+              <span className='text-accent'>{selectedEvent.category}</span>
+            </div>
+            <h4 className='mt-1 font-display text-xl font-bold text-white'>{selectedEvent.title}</h4>
+            <p className='mt-2 max-w-3xl text-sm leading-relaxed text-white/80'>{selectedEvent.summary}</p>
+          </div>
+          <button
+            type='button'
+            onClick={() => setSelectedEvent(null)}
+            className='rounded-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white/80 transition hover:border-white/40 hover:text-white'
+          >
+            Stäng
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
