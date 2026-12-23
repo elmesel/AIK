@@ -1,0 +1,28 @@
+export default function EkonomiPage() {
+  return (
+    <main className='min-h-screen'>
+      <div className='mx-auto max-w-5xl px-6 py-12 pb-16 sm:py-16'>
+        <div>
+          <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Ekonomi</h1>
+          <p className='mt-4 max-w-2xl text-lg text-muted'>Utvecklingen av AIK Fotboll AB:s egna kapital över tid.</p>
+        </div>
+
+        <section className='mt-8'></section>
+
+        {/* Table below graph */}
+        <section className='mt-8 overflow-hidden rounded-lg border border-line bg-surface shadow-sm'>
+          <table className='w-full text-left text-sm'>
+            <thead className='border-b border-line bg-paper text-xs font-semibold tracking-wide text-muted uppercase'>
+              <tr>
+                <th className='px-6 py-3'>Period</th>
+                <th className='px-6 py-3'>Eget kapital</th>
+                <th className='px-6 py-3'>Notering</th>
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-line'></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  );
+}

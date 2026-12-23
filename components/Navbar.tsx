@@ -5,10 +5,9 @@ import { useEffect, useState } from 'react';
 
 // Menu choices
 const links = [
-  { href: '#nyheter', label: 'Nyheter' },
-  { href: '#laget', label: 'Laget' },
-  { href: '#matcher', label: 'Matcher' },
-  { href: '#om-aik', label: 'Om AIK' },
+  { href: 'Ledarstruktur', label: 'Ledarstruktur' },
+  { href: 'Ekonomi', label: 'Ekonomi' },
+  { href: 'AIK-i-europa', label: 'AIK i Europa' },
 ];
 
 export default function Navbar() {
