@@ -6,8 +6,8 @@ import { useEffect, useState } from 'react';
 // Menu choices
 const links = [
   { href: 'Ledarstruktur', label: 'Ledarstruktur' },
-  { href: 'Ekonomi', label: 'Ekonomi' },
-  { href: 'AIK-i-europa', label: 'AIK i Europa' },
+  { href: 'ekonomi', label: 'Ekonomi' },
+  { href: 'aik-i-europa', label: 'AIK i Europa' },
 ];
 
 export default function Navbar() {
