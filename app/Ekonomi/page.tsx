@@ -1,5 +1,6 @@
 import EquityChart from '@/components/EquityChart';
-import { equityData } from '@/data/economyData';
+import EquityBumpChart from '@/components/EquityBumpChart';
+import { allsvenskanStandings, equityData, leagueEquityHistory } from '@/data/economyData';
 
 export default function EkonomiPage() {
   return (
@@ -34,6 +35,9 @@ export default function EkonomiPage() {
               ))}
             </tbody>
           </table>
+        </section>
+        <section className='mt-8'>
+          <EquityBumpChart equityData={leagueEquityHistory} standingsData={allsvenskanStandings} />
         </section>
       </div>
     </main>

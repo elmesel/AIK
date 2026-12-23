@@ -13,3 +13,171 @@ export const equityData: EquityEntry[] = [
   { period: '2025', equityMkr: 38.7, note: 'Bokslut 31 dec 2025' },
   { period: 'Q3 2026', equityMkr: 137.3, note: 'Delårsrapport 30 sep 2026' },
 ];
+
+export interface ClubStandingPoint {
+  year: number;
+  position: number;
+}
+
+export interface ClubStandingsHistory {
+  club: string;
+  highlight?: boolean;
+  positions: ClubStandingPoint[];
+}
+
+export const allsvenskanStandings: ClubStandingsHistory[] = [
+  {
+    club: 'IK Sirius',
+    positions: [
+      { year: 2025, position: 9 },
+      { year: 2026, position: 1 },
+    ],
+  },
+  {
+    club: 'Hammarby IF',
+    positions: [
+      { year: 2025, position: 2 },
+      { year: 2026, position: 2 },
+    ],
+  },
+  {
+    club: 'Djurgårdens IF',
+    positions: [
+      { year: 2025, position: 5 },
+      { year: 2026, position: 3 },
+    ],
+  },
+  {
+    club: 'BK Häcken',
+    positions: [
+      { year: 2025, position: 10 },
+      { year: 2026, position: 4 },
+    ],
+  },
+  {
+    club: 'IF Elfsborg',
+    positions: [
+      { year: 2025, position: 8 },
+      { year: 2026, position: 6 },
+    ],
+  },
+  {
+    club: 'Malmö FF',
+    positions: [
+      { year: 2025, position: 6 },
+      { year: 2026, position: 8 },
+    ],
+  },
+  {
+    club: 'AIK Fotboll',
+    highlight: true,
+    positions: [
+      { year: 2025, position: 7 },
+      { year: 2026, position: 9 },
+    ],
+  },
+  {
+    club: 'IF Brommapojkarna',
+    positions: [
+      { year: 2025, position: 12 },
+      { year: 2026, position: 11 },
+    ],
+  },
+];
+
+export interface ClubRankPoint {
+  year: number;
+  equityMkr: number;
+}
+
+export interface ClubEquityHistory {
+  club: string;
+  highlight?: boolean;
+  history: ClubRankPoint[];
+}
+
+// 2025 är exakta bokslutssiffror för samtliga klubbar.
+// AIK:s 2021–2025 är exakta, övriga klubbars 2021–2024 är platshållare tills du fyller i från SvFF.
+export const leagueEquityHistory: ClubEquityHistory[] = [
+  {
+    club: 'Malmö FF',
+    history: [
+      { year: 2021, equityMkr: 500 },
+      { year: 2022, equityMkr: 550 },
+      { year: 2023, equityMkr: 600 },
+      { year: 2024, equityMkr: 640 },
+      { year: 2025, equityMkr: 675.1 },
+    ],
+  },
+  {
+    club: 'Djurgårdens IF',
+    history: [
+      { year: 2021, equityMkr: 200 },
+      { year: 2022, equityMkr: 240 },
+      { year: 2023, equityMkr: 280 },
+      { year: 2024, equityMkr: 310 },
+      { year: 2025, equityMkr: 334.0 },
+    ],
+  },
+  {
+    club: 'Hammarby IF',
+    history: [
+      { year: 2021, equityMkr: 150 },
+      { year: 2022, equityMkr: 170 },
+      { year: 2023, equityMkr: 190 },
+      { year: 2024, equityMkr: 215 },
+      { year: 2025, equityMkr: 232.4 },
+    ],
+  },
+  {
+    club: 'IF Elfsborg',
+    history: [
+      { year: 2021, equityMkr: 120 },
+      { year: 2022, equityMkr: 140 },
+      { year: 2023, equityMkr: 155 },
+      { year: 2024, equityMkr: 170 },
+      { year: 2025, equityMkr: 186.4 },
+    ],
+  },
+  {
+    club: 'BK Häcken',
+    history: [
+      { year: 2021, equityMkr: 90 },
+      { year: 2022, equityMkr: 110 },
+      { year: 2023, equityMkr: 130 },
+      { year: 2024, equityMkr: 140 },
+      { year: 2025, equityMkr: 148.6 },
+    ],
+  },
+  {
+    club: 'IK Sirius',
+    history: [
+      { year: 2021, equityMkr: 40 },
+      { year: 2022, equityMkr: 50 },
+      { year: 2023, equityMkr: 60 },
+      { year: 2024, equityMkr: 68 },
+      { year: 2025, equityMkr: 76.8 },
+    ],
+  },
+  {
+    club: 'IF Brommapojkarna',
+    history: [
+      { year: 2021, equityMkr: 35 },
+      { year: 2022, equityMkr: 45 },
+      { year: 2023, equityMkr: 55 },
+      { year: 2024, equityMkr: 65 },
+      { year: 2025, equityMkr: 72.0 },
+    ],
+  },
+  {
+    club: 'AIK Fotboll AB',
+    highlight: true,
+    history: [
+      { year: 2021, equityMkr: 73.4 },
+      { year: 2022, equityMkr: 86.2 },
+      { year: 2023, equityMkr: 65.2 },
+      { year: 2024, equityMkr: 61.0 },
+      { year: 2025, equityMkr: 38.7 },
+    ],
+  },
+];
