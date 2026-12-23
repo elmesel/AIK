@@ -1,3 +1,6 @@
+import EquityChart from '@/components/EquityChart';
+import { equityData } from '@/data/economyData';
+
 export default function EkonomiPage() {
   return (
     <main className='min-h-screen'>
@@ -7,7 +10,9 @@ export default function EkonomiPage() {
           <p className='mt-4 max-w-2xl text-lg text-muted'>Utvecklingen av AIK Fotboll AB:s egna kapital över tid.</p>
         </div>
 
-        <section className='mt-8'></section>
+        <section className='mt-8'>
+          <EquityChart data={equityData} />
+        </section>
 
         {/* Table below graph */}
         <section className='mt-8 overflow-hidden rounded-lg border border-line bg-surface shadow-sm'>
@@ -19,7 +24,15 @@ export default function EkonomiPage() {
                 <th className='px-6 py-3'>Notering</th>
               </tr>
             </thead>
-            <tbody className='divide-y divide-line'></tbody>
+            <tbody className='divide-y divide-line'>
+              {equityData.map((row) => (
+                <tr key={row.period} className='transition hover:bg-paper/60'>
+                  <td className='px-6 py-4 font-semibold text-ink'>{row.period}</td>
+                  <td className='px-6 py-4 text-ink'>{row.equityMkr.toFixed(1)} Mkr</td>
+                  <td className='px-6 py-4 text-muted'>{row.note ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </section>
       </div>
