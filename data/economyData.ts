@@ -4,7 +4,7 @@ export interface EquityEntry {
   note?: string;
 }
 
-// AIK Fotboll AB (publ), koncernens egna kapital i Mkr
+// AIK Fotboll AB (publ), group equity in Mkr
 export const equityData: EquityEntry[] = [
   { period: '2021', equityMkr: 73.4, note: 'Bokslut 31 dec 2021' },
   { period: '2022', equityMkr: 86.2, note: 'Bokslut 31 dec 2022' },
@@ -29,6 +29,10 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
   {
     club: 'IK Sirius',
     positions: [
+      { year: 2021, position: 11 },
+      { year: 2022, position: 11 },
+      { year: 2023, position: 8 },
+      { year: 2024, position: 9 },
       { year: 2025, position: 9 },
       { year: 2026, position: 1 },
     ],
@@ -36,6 +40,10 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
   {
     club: 'Hammarby IF',
     positions: [
+      { year: 2021, position: 5 },
+      { year: 2022, position: 3 },
+      { year: 2023, position: 7 },
+      { year: 2024, position: 2 },
       { year: 2025, position: 2 },
       { year: 2026, position: 2 },
     ],
@@ -43,6 +51,10 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
   {
     club: 'Djurgårdens IF',
     positions: [
+      { year: 2021, position: 3 },
+      { year: 2022, position: 2 },
+      { year: 2023, position: 4 },
+      { year: 2024, position: 4 },
       { year: 2025, position: 5 },
       { year: 2026, position: 3 },
     ],
@@ -50,6 +62,10 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
   {
     club: 'BK Häcken',
     positions: [
+      { year: 2021, position: 12 },
+      { year: 2022, position: 1 },
+      { year: 2023, position: 3 },
+      { year: 2024, position: 8 },
       { year: 2025, position: 10 },
       { year: 2026, position: 4 },
     ],
@@ -57,6 +73,10 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
   {
     club: 'IF Elfsborg',
     positions: [
+      { year: 2021, position: 4 },
+      { year: 2022, position: 6 },
+      { year: 2023, position: 2 },
+      { year: 2024, position: 7 },
       { year: 2025, position: 8 },
       { year: 2026, position: 6 },
     ],
@@ -64,6 +84,10 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
   {
     club: 'Malmö FF',
     positions: [
+      { year: 2021, position: 1 },
+      { year: 2022, position: 7 },
+      { year: 2023, position: 1 },
+      { year: 2024, position: 1 },
       { year: 2025, position: 6 },
       { year: 2026, position: 8 },
     ],
@@ -72,13 +96,30 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
     club: 'AIK Fotboll',
     highlight: true,
     positions: [
+      { year: 2021, position: 2 },
+      { year: 2022, position: 5 },
+      { year: 2023, position: 11 },
+      { year: 2024, position: 3 },
       { year: 2025, position: 7 },
       { year: 2026, position: 9 },
     ],
   },
   {
+    club: 'IFK Göteborg',
+    positions: [
+      { year: 2021, position: 8 },
+      { year: 2022, position: 8 },
+      { year: 2023, position: 13 },
+      { year: 2024, position: 13 },
+      { year: 2025, position: 4 },
+      { year: 2026, position: 10 },
+    ],
+  },
+  {
     club: 'IF Brommapojkarna',
     positions: [
+      { year: 2023, position: 14 },
+      { year: 2024, position: 10 },
       { year: 2025, position: 12 },
       { year: 2026, position: 11 },
     ],
@@ -96,8 +137,8 @@ export interface ClubEquityHistory {
   history: ClubRankPoint[];
 }
 
-// 2025 är exakta bokslutssiffror för samtliga klubbar.
-// AIK:s 2021–2025 är exakta, övriga klubbars 2021–2024 är platshållare tills du fyller i från SvFF.
+// 2025 figures are actual year-end equity values.
+// AIK (2021-2025) and IFK Göteborg (2023-2025) are actuals; other 2021-2024 entries are placeholders.
 export const leagueEquityHistory: ClubEquityHistory[] = [
   {
     club: 'Malmö FF',
@@ -167,6 +208,16 @@ export const leagueEquityHistory: ClubEquityHistory[] = [
       { year: 2023, equityMkr: 55 },
       { year: 2024, equityMkr: 65 },
       { year: 2025, equityMkr: 72.0 },
+    ],
+  },
+  {
+    club: 'IFK Göteborg',
+    history: [
+      { year: 2021, equityMkr: 25 },
+      { year: 2022, equityMkr: 30 },
+      { year: 2023, equityMkr: 34.6 },
+      { year: 2024, equityMkr: 66.2 },
+      { year: 2025, equityMkr: 61.4 },
     ],
   },
   {
