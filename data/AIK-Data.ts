@@ -1,4 +1,4 @@
-export type AikMapPlayer = {
+export type AIKMapPlayer = {
   id: number;
   name: string;
   age: number;
@@ -12,7 +12,7 @@ export type AikMapPlayer = {
 };
 
 // Placeholder coordinates for layout and clustering; replace with real origins or venues.
-export const aikPlayers: AikMapPlayer[] = [
+export const AIKPlayers: AIKMapPlayer[] = [
   {
     id: 1,
     name: 'Kristoffer Nordfeldt',

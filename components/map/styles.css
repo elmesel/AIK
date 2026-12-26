@@ -1,0 +1,52 @@
+.aik-popup .leaflet-popup-content-wrapper {
+  background-color: #2a2e33;
+  color: #ffffff;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 0.75rem;
+  padding: 0;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.aik-popup .leaflet-popup-content {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.aik-popup .leaflet-popup-tip {
+  background-color: #2a2e33;
+  border-right: 1px solid rgba(250, 204, 21, 0.55);
+  border-bottom: 1px solid rgba(250, 204, 21, 0.55);
+}
+
+.aik-player-marker {
+  border-radius: 9999px;
+  border: 2px solid #facc15;
+  object-fit: cover;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.aik-pin-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.aik-pin-marker--gold {
+  background-color: #facc15;
+  color: #1f2328;
+  border: 2px solid #fef08a;
+}
+
+.aik-pin-marker--dark {
+  background-color: #2a2e33;
+  color: #f3f4f6;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95);
+}
