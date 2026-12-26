@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 // Menu choices
 const links = [
-  { href: '/', label: 'Ledarstruktur' },
+  { href: '/klubbstruktur', label: 'Klubbstruktur' },
   { href: 'ekonomi', label: 'Ekonomi' },
   { href: 'aik-i-varlden', label: 'AIK i världen' },
 ];

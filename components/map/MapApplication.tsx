@@ -21,7 +21,7 @@ interface MarkerClusterLike {
   getChildCount: () => number;
 }
 
-const DEFAULT_CENTER: [number, number] = [59.355, 18.035];
+const DEFAULT_CENTER: [number, number] = [55.355, 15.035];
 const DEFAULT_ZOOM = 5;
 const LANDMARK_ZOOM = 14;
 const PLAYER_ZOOM = 12;
