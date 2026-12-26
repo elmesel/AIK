@@ -161,21 +161,21 @@ export default function MapApplication({ players }: MapApplicationProps) {
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
       <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-anthracite text-white shadow-sm lg:col-span-9'>
-        <div className='flex flex-col gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-end sm:justify-between'>
-          <div>
-            <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
-              AIK Truppkarta
+        <div className='flex flex-col gap-3 border-b border-white/10 px-5 py-4 xl:flex-row xl:items-center xl:justify-between xl:gap-4'>
+          <div className='flex min-w-0 flex-wrap items-center gap-2.5'>
+            <span className='inline-block shrink-0 rounded-full bg-[#facc15] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#1f2328] uppercase'>
+              AIK Spelarkarta
             </span>
-            <h1 className='mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Spelare &amp; ursprung</h1>
+            <h1 className='text-xl font-bold tracking-tight text-white sm:text-2xl'>Gamla AIK-spelare i världen</h1>
           </div>
 
-          <div className='flex flex-wrap items-center gap-2.5'>
+          <div className='flex flex-wrap items-center gap-2 xl:shrink-0'>
             <div className='group relative'>
               <select
                 aria-label='Filtrera trupp'
                 value={selectedSquad}
                 onChange={(e) => setSelectedSquad(e.target.value as (typeof SQUAD_FILTERS)[number])}
-                className='h-10 appearance-none rounded-lg border border-white/15 bg-[#1f2328] pr-9 pl-3.5 text-sm text-white outline-none transition focus:border-[#facc15]'
+                className='h-9 appearance-none rounded-lg border border-white/15 bg-[#1f2328] pr-8 pl-3 text-xs text-white outline-none transition focus:border-[#facc15] sm:text-sm'
               >
                 {SQUAD_FILTERS.map((squad) => (
                   <option key={squad} value={squad}>
@@ -185,7 +185,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
               </select>
               <FiChevronDown
                 aria-hidden='true'
-                className='pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-white/60 transition group-focus-within:text-[#facc15]'
+                className='pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-white/60 transition group-focus-within:text-[#facc15]'
               />
             </div>
 
@@ -194,7 +194,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
                 aria-label='Filtrera position'
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value as (typeof ROLE_FILTERS)[number])}
-                className='h-10 appearance-none rounded-lg border border-white/15 bg-[#1f2328] pr-9 pl-3.5 text-sm text-white outline-none transition focus:border-[#facc15]'
+                className='h-9 appearance-none rounded-lg border border-white/15 bg-[#1f2328] pr-8 pl-3 text-xs text-white outline-none transition focus:border-[#facc15] sm:text-sm'
               >
                 {ROLE_FILTERS.map((role) => (
                   <option key={role} value={role}>
@@ -204,11 +204,11 @@ export default function MapApplication({ players }: MapApplicationProps) {
               </select>
               <FiChevronDown
                 aria-hidden='true'
-                className='pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-white/60 transition group-focus-within:text-[#facc15]'
+                className='pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-white/60 transition group-focus-within:text-[#facc15]'
               />
             </div>
 
-            <label className='inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#1f2328] px-3.5 text-sm whitespace-nowrap text-white transition hover:border-[#facc15]/60'>
+            <label className='inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#1f2328] px-3 text-xs whitespace-nowrap text-white transition hover:border-[#facc15]/60 sm:text-sm'>
               <input
                 type='checkbox'
                 checked={onlyYouthPlayers}

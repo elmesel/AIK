@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react';
 
 // Menu choices
 const links = [
-  { href: 'Ledarstruktur', label: 'Ledarstruktur' },
+  { href: '/', label: 'Ledarstruktur' },
   { href: 'ekonomi', label: 'Ekonomi' },
-  { href: 'aik-i-europa', label: 'AIK i Europa' },
+  { href: 'aik-i-varlden', label: 'AIK i världen' },
 ];
 
 export default function Navbar() {
@@ -24,7 +24,7 @@ export default function Navbar() {
 
   return (
     <header className='sticky top-0 z-50 border-b-4 border-accent bg-anthracite text-white'>
-      <nav className='mx-auto flex max-w-5xl items-center justify-between px-6 py-4' aria-label='Huvudmeny'>
+      <nav className='mx-auto flex max-w-6xl items-center justify-between px-6 py-4' aria-label='Huvudmeny'>
         <Link href='/' className='flex items-center gap-3'>
           <span className='bg-accent px-2 py-0.5 text-2xl font-extrabold tracking-tight text-ink'>AIK</span>
         </Link>

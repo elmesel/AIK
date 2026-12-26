@@ -5,7 +5,7 @@ import { allsvenskanStandings, equityData, leagueEquityHistory } from '@/data/ec
 export default function EkonomiPage() {
   return (
     <main className='min-h-screen'>
-      <div className='mx-auto max-w-5xl px-6 py-12 pb-16 sm:py-16'>
+      <div className='mx-auto max-w-6xl px-6 py-12 pb-16 sm:py-16'>
         <div>
           <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Ekonomi</h1>
           <p className='mt-4 max-w-2xl text-lg text-muted'>Utvecklingen av AIK Fotboll AB:s egna kapital över tid.</p>

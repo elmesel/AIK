@@ -10,7 +10,7 @@ export default function Home() {
 
   return (
     <main className='min-h-screen'>
-      <div className='mx-auto max-w-5xl px-6 py-12 sm:py-16'>
+      <div className='mx-auto max-w-6xl px-6 py-12 sm:py-16'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
           <div>
             <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>
