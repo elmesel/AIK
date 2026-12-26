@@ -47,6 +47,24 @@
   color: #f3f4f6;
   border: 2px solid rgba(255, 255, 255, 0.35);
 }
+
 .dark-tiles {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95);
+}
+
+/* Custom AIK styling for cluster circles */
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large {
+  background-color: rgba(250, 204, 21, 0.25) !important;
+}
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+  background-color: #facc15 !important;
+  color: #1f2328 !important;
+  font-weight: 800;
+  font-size: 0.8rem;
+  border: 2px solid #2a2e33;
 }
