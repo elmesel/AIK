@@ -6,6 +6,7 @@ import MarkerClusterGroup from 'react-leaflet-cluster';
 import L, { type Map as LeafletMap } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { FaMapMarkerAlt } from 'react-icons/fa';
+import { FiChevronDown } from 'react-icons/fi';
 import { IoCloseOutline } from 'react-icons/io5';
 import { type AIKMapPlayer } from '@/data/AIK-Data';
 import { AIKLandmarks, type AIKLandmark } from '@/data/AIKLandmarks';
@@ -22,7 +23,7 @@ const SQUAD_FILTERS = ['Alla', 'Herr', 'Dam'] as const;
 const ROLE_FILTERS = ['Alla', 'Målvakt', 'Försvarare', 'Mittfältare', 'Anfallare'] as const;
 
 const STRAWBERRY_ARENA_COORDS: [number, number] = [59.3728, 18.0005];
-const SKYTTEHOLMS_IP_COORDS: [number, number] = [59.3548, 18.0278];
+const SKYTTEHOLMS_IP_COORDS: [number, number] = [59.3595, 17.9919];
 const BIBLIOTEKSGATAN_8_COORDS: [number, number] = [59.3338, 18.0731];
 
 function getInitials(name: string): string {
@@ -48,8 +49,8 @@ const createLandmarkIcon = (kind: AIKLandmark['kind']) => {
   const icons: Record<AIKLandmark['kind'], string> = {
     // Modern oval stadium (Strawberry Arena)
     arena: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8.5" rx="8.5" ry="3.5"/><path d="M3.5 8.5v5.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5V8.5"/><path d="M7.5 11.5v5.5"/><path d="M16.5 11.5v5.5"/><path d="M12 12v5.5"/></svg>`,
-    // Skytteholms IP: floodlight mast + vaulted stand silhouette
-    skytteholm: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M2.5 5h3"/><path d="M6.5 18.5h15"/><path d="M7.5 14.5c0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 0 0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 0"/><path d="M7.5 14.5v4M11.9 14.5v4M16.3 14.5v4M20.7 14.5v4"/></svg>`,
+    // Skytteholms IP: clean floodlight mast + vaulted stand arches
+    skytteholm: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M2.5 5h3"/><path d="M3 19h19"/><path d="M7.5 19v-5.5a2.75 2.75 0 0 1 5.5 0V19"/><path d="M13 19v-5.5a2.75 2.75 0 0 1 5.5 0V19"/><path d="M18.5 19v-4.5a2.25 2.25 0 0 1 3 0"/></svg>`,
     // Classic Råsunda stadion silhouette with central tower, sloped roofs and cross-bracing
     rasunda: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><rect x="9.5" y="4.5" width="4.5" height="14" rx="0.5" fill="currentColor" fill-opacity="0.18"/><path d="M10.5 7.5h2.5M10.5 10.5h2.5M10.5 13.5h2.5"/><path d="M2.5 18.5v-6l7-2.5v8.5"/><path d="M2.5 14.5h7M5 13.5v5M7.2 12.7v5.8"/><path d="M14 10l7.5 2.5v6"/><path d="M14 14.2h7.5"/><path d="M14.5 14.2l3 4.3M17.5 14.2l-3 4.3M18 14.2l3 4.3M21 14.2l-3 4.3"/></svg>`,
     // Medieval brick castle facade + twin towers (Stockholms stadion)
@@ -122,7 +123,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
 
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
-      <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#2a2e33] text-white shadow-sm lg:col-span-9'>
+      <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-anthracite text-white shadow-sm lg:col-span-9'>
         <div className='flex flex-col gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
@@ -132,45 +133,57 @@ export default function MapApplication({ players }: MapApplicationProps) {
           </div>
 
           <div className='flex flex-wrap items-center gap-2.5'>
-            <select
-              aria-label='Filtrera trupp'
-              value={selectedSquad}
-              onChange={(e) => setSelectedSquad(e.target.value as (typeof SQUAD_FILTERS)[number])}
-              className='rounded-lg border border-white/15 bg-[#1f2328] px-3.5 py-2 text-sm text-white outline-none transition focus:border-[#facc15]'
-            >
-              {SQUAD_FILTERS.map((squad) => (
-                <option key={squad} value={squad}>
-                  {squad === 'Alla' ? 'Alla trupper' : squad}
-                </option>
-              ))}
-            </select>
+            <div className='group relative'>
+              <select
+                aria-label='Filtrera trupp'
+                value={selectedSquad}
+                onChange={(e) => setSelectedSquad(e.target.value as (typeof SQUAD_FILTERS)[number])}
+                className='h-10 appearance-none rounded-lg border border-white/15 bg-[#1f2328] pr-9 pl-3.5 text-sm text-white outline-none transition focus:border-[#facc15]'
+              >
+                {SQUAD_FILTERS.map((squad) => (
+                  <option key={squad} value={squad}>
+                    {squad === 'Alla' ? 'Alla trupper' : squad}
+                  </option>
+                ))}
+              </select>
+              <FiChevronDown
+                aria-hidden='true'
+                className='pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-white/60 transition group-focus-within:text-[#facc15]'
+              />
+            </div>
 
-            <select
-              aria-label='Filtrera position'
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value as (typeof ROLE_FILTERS)[number])}
-              className='rounded-lg border border-white/15 bg-[#1f2328] px-3.5 py-2 text-sm text-white outline-none transition focus:border-[#facc15]'
-            >
-              {ROLE_FILTERS.map((role) => (
-                <option key={role} value={role}>
-                  {role === 'Alla' ? 'Alla positioner' : role}
-                </option>
-              ))}
-            </select>
+            <div className='group relative'>
+              <select
+                aria-label='Filtrera position'
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value as (typeof ROLE_FILTERS)[number])}
+                className='h-10 appearance-none rounded-lg border border-white/15 bg-[#1f2328] pr-9 pl-3.5 text-sm text-white outline-none transition focus:border-[#facc15]'
+              >
+                {ROLE_FILTERS.map((role) => (
+                  <option key={role} value={role}>
+                    {role === 'Alla' ? 'Alla positioner' : role}
+                  </option>
+                ))}
+              </select>
+              <FiChevronDown
+                aria-hidden='true'
+                className='pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-white/60 transition group-focus-within:text-[#facc15]'
+              />
+            </div>
 
-            <label className='inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#1f2328] px-3.5 py-2 text-sm text-white transition hover:border-[#facc15]/60'>
+            <label className='inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#1f2328] px-3.5 text-sm whitespace-nowrap text-white transition hover:border-[#facc15]/60'>
               <input
                 type='checkbox'
                 checked={onlyYouthPlayers}
                 onChange={(e) => setOnlyYouthPlayers(e.target.checked)}
-                className='accent-[#facc15]'
+                className='h-4 w-4 accent-[#facc15]'
               />
               AIK-ungdom
             </label>
           </div>
         </div>
 
-        <div className='h-[520px] w-full'>
+        <div className='relative z-0 isolate h-130 w-full'>
           <MapContainer center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} closePopupOnClick={false} ref={mapRef} className='h-full w-full'>
             <TileLayer attribution='&copy; OpenStreetMap contributors' url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' className='dark-tiles' />
 
@@ -226,7 +239,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
 
             {activePlayer && (
               <Popup position={activePlayer.coordinates} closeButton={false} className='AIK-popup'>
-                <div className='relative min-w-[220px] p-4 text-white'>
+                <div className='relative min-w-55 p-4 text-white'>
                   <button
                     type='button'
                     onClick={closeActivePlayer}
@@ -274,7 +287,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
         </div>
       </div>
 
-      <aside className='flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#2a2e33] p-5 text-white shadow-sm lg:col-span-3'>
+      <aside className='flex flex-col gap-4 rounded-2xl border border-white/10 bg-anthracite p-5 text-white shadow-sm lg:col-span-3'>
         <div className='flex items-center justify-between border-b border-white/10 pb-3'>
           <h2 className='text-base font-bold text-white'>Information</h2>
           {(activePlayer || activeLandmark) && (

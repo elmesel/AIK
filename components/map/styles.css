@@ -176,3 +176,7 @@
     0 0 0 4px rgba(250, 204, 21, 0.7),
     0 6px 16px rgba(0, 0, 0, 0.45);
 }
+
+.leaflet-container {
+  z-index: 0;
+}
