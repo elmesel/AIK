@@ -3,7 +3,7 @@ export type AIKLandmark = {
   name: string;
   subtitle: string;
   description: string;
-  kind: 'arena' | 'rasunda' | 'stadion' | 'origin';
+  kind: 'arena' | 'rasunda' | 'stadion' | 'origin' | 'skytteholm';
   coordinates: [number, number];
 };
 
@@ -11,33 +11,41 @@ export const AIKLandmarks: AIKLandmark[] = [
   {
     id: 'strawberry-arena',
     name: 'Strawberry Arena',
-    subtitle: 'Råsta Strandväg 1, Solna',
-    description: 'AIK Fotbolls nuvarande hemmaarena.',
     kind: 'arena',
+    subtitle: 'Solna · Hemmaarena',
+    description: 'Nuvarande hemmaarena för AIK Fotboll Herr.',
     coordinates: [59.3728, 18.0005],
   },
   {
-    id: 'rasunda-stadion',
-    name: 'Råsunda fotbollsstadion',
-    subtitle: 'Mittfältsgatan 7, Solna (1937–2012)',
-    description: 'Den legendariska nationalarenan och AIK:s hemmaplan i 75 år.',
+    id: 'skytteholms-ip',
+    name: 'Skytteholms IP',
+    kind: 'skytteholm',
+    subtitle: 'Solna · Huvudstagatan 2D',
+    description: 'Hemvist för AIK Fotboll Dam med den välvda läktaren.',
+    coordinates: [59.3595, 17.9919],
+  },
+  {
+    id: 'rasunda',
+    name: 'Råsunda stadion',
     kind: 'rasunda',
-    coordinates: [59.3627, 17.9963],
+    subtitle: 'Solna · 1937–2012',
+    description: 'Klassisk hemmaarena i över sju decennier.',
+    coordinates: [59.3628, 17.9963],
   },
   {
     id: 'stockholms-stadion',
     name: 'Stockholms stadion',
-    subtitle: 'Lidingövägen 1, Östermalm (1912–1937)',
-    description: 'OS-arenan från 1912 och AIK:s klassiska hemmaarena före Råsunda.',
     kind: 'stadion',
-    coordinates: [59.3453, 18.0793],
+    subtitle: 'Östermalm · 1912–1937',
+    description: 'Historisk OS- och AIK-arena.',
+    coordinates: [59.3452, 18.0785],
   },
   {
     id: 'biblioteksgatan-8',
     name: 'Biblioteksgatan 8',
-    subtitle: 'Stockholm · 15 februari 1891',
-    description: 'Här på dåvarande adressen grundades Allmänna Idrottsklubben.',
     kind: 'origin',
+    subtitle: 'Stockholm · 1891',
+    description: 'Platsen där AIK bildades.',
     coordinates: [59.3338, 18.0731],
   },
 ];

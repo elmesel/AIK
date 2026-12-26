@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L, { type Map as LeafletMap } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { FaStar, FaRegStar, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaMapMarkerAlt } from 'react-icons/fa';
 import { IoCloseOutline } from 'react-icons/io5';
 import { type AIKMapPlayer } from '@/data/AIK-Data';
 import { AIKLandmarks, type AIKLandmark } from '@/data/AIKLandmarks';
@@ -16,11 +16,14 @@ interface MapApplicationProps {
   players: AIKMapPlayer[];
 }
 
-const STORAGE_KEY = 'AIK_favorited_players_v1';
 const DEFAULT_CENTER: [number, number] = [59.355, 18.035];
 const DEFAULT_ZOOM = 5;
 const SQUAD_FILTERS = ['Alla', 'Herr', 'Dam'] as const;
 const ROLE_FILTERS = ['Alla', 'Målvakt', 'Försvarare', 'Mittfältare', 'Anfallare'] as const;
+
+const STRAWBERRY_ARENA_COORDS: [number, number] = [59.3728, 18.0005];
+const SKYTTEHOLMS_IP_COORDS: [number, number] = [59.3548, 18.0278];
+const BIBLIOTEKSGATAN_8_COORDS: [number, number] = [59.3338, 18.0731];
 
 function getInitials(name: string): string {
   return name
@@ -32,10 +35,21 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+function distanceKm(a: [number, number], b: [number, number]): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const earthRadiusKm = 6371;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * earthRadiusKm * Math.asin(Math.sqrt(h));
+}
+
 const createLandmarkIcon = (kind: AIKLandmark['kind']) => {
   const icons: Record<AIKLandmark['kind'], string> = {
     // Modern oval stadium (Strawberry Arena)
     arena: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8.5" rx="8.5" ry="3.5"/><path d="M3.5 8.5v5.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5V8.5"/><path d="M7.5 11.5v5.5"/><path d="M16.5 11.5v5.5"/><path d="M12 12v5.5"/></svg>`,
+    // Skytteholms IP: floodlight mast + vaulted stand silhouette
+    skytteholm: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M2.5 5h3"/><path d="M6.5 18.5h15"/><path d="M7.5 14.5c0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 0 0-2.2 2.2-2.2 2.2 0 0-2.2 2.2-2.2 0"/><path d="M7.5 14.5v4M11.9 14.5v4M16.3 14.5v4M20.7 14.5v4"/></svg>`,
     // Classic Råsunda stadion silhouette with central tower, sloped roofs and cross-bracing
     rasunda: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><rect x="9.5" y="4.5" width="4.5" height="14" rx="0.5" fill="currentColor" fill-opacity="0.18"/><path d="M10.5 7.5h2.5M10.5 10.5h2.5M10.5 13.5h2.5"/><path d="M2.5 18.5v-6l7-2.5v8.5"/><path d="M2.5 14.5h7M5 13.5v5M7.2 12.7v5.8"/><path d="M14 10l7.5 2.5v6"/><path d="M14 14.2h7.5"/><path d="M14.5 14.2l3 4.3M17.5 14.2l-3 4.3M18 14.2l3 4.3M21 14.2l-3 4.3"/></svg>`,
     // Medieval brick castle facade + twin towers (Stockholms stadion)
@@ -57,39 +71,8 @@ export default function MapApplication({ players }: MapApplicationProps) {
   const [selectedRole, setSelectedRole] = useState<(typeof ROLE_FILTERS)[number]>('Alla');
   const [onlyYouthPlayers, setOnlyYouthPlayers] = useState(false);
   const [activePlayer, setActivePlayer] = useState<AIKMapPlayer | null>(null);
-  const [favorites, setFavorites] = useState<number[]>([]);
+  const [activeLandmark, setActiveLandmark] = useState<AIKLandmark | null>(null);
   const mapRef = useRef<LeafletMap | null>(null);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setFavorites(parsed.filter((id): id is number => typeof id === 'number'));
-      }
-    } catch {
-      setFavorites([]);
-    }
-  }, []);
-
-  const persistFavorites = (next: number[]) => {
-    setFavorites(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage errors in restricted browsing modes
-    }
-  };
-
-  const toggleFavorite = (playerId: number) => {
-    const next = favorites.includes(playerId) ? favorites.filter((id) => id !== playerId) : [playerId, ...favorites];
-    persistFavorites(next);
-  };
-
-  const clearFavorites = () => {
-    persistFavorites([]);
-  };
 
   const filteredPlayers = useMemo(() => {
     return players.filter((player) => {
@@ -100,9 +83,9 @@ export default function MapApplication({ players }: MapApplicationProps) {
     });
   }, [players, selectedSquad, selectedRole, onlyYouthPlayers]);
 
-  const favoritePlayers = useMemo(() => {
-    return favorites.map((id) => players.find((player) => player.id === id)).filter((player): player is AIKMapPlayer => Boolean(player));
-  }, [favorites, players]);
+  const youthCount = useMemo(() => filteredPlayers.filter((player) => player.youthPlayer).length, [filteredPlayers]);
+  const mensCount = useMemo(() => filteredPlayers.filter((player) => player.squad === 'Herr').length, [filteredPlayers]);
+  const womensCount = useMemo(() => filteredPlayers.filter((player) => player.squad === 'Dam').length, [filteredPlayers]);
 
   const createPlayerIcon = (player: AIKMapPlayer, index: number) => {
     const youthClass = player.youthPlayer ? 'AIK-pin-marker--youth' : '';
@@ -131,9 +114,15 @@ export default function MapApplication({ players }: MapApplicationProps) {
     setActivePlayer(null);
   };
 
+  const resetFilters = () => {
+    setSelectedSquad('Alla');
+    setSelectedRole('Alla');
+    setOnlyYouthPlayers(false);
+  };
+
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
-      <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-anthracite text-white shadow-sm lg:col-span-9'>
+      <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#2a2e33] text-white shadow-sm lg:col-span-9'>
         <div className='flex flex-col gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
@@ -181,23 +170,35 @@ export default function MapApplication({ players }: MapApplicationProps) {
           </div>
         </div>
 
-        <div className='h-130 w-full'>
+        <div className='h-[520px] w-full'>
           <MapContainer center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} closePopupOnClick={false} ref={mapRef} className='h-full w-full'>
             <TileLayer attribution='&copy; OpenStreetMap contributors' url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' className='dark-tiles' />
 
             {/* Historic and current AIK landmarks (always visible, never clustered) */}
             {AIKLandmarks.map((landmark) => (
-              <Marker key={landmark.id} position={landmark.coordinates} icon={createLandmarkIcon(landmark.kind)}>
+              <Marker
+                key={landmark.id}
+                position={landmark.coordinates}
+                icon={createLandmarkIcon(landmark.kind)}
+                eventHandlers={{
+                  click: () => {
+                    closeActivePlayer();
+                    setActiveLandmark(landmark);
+                  },
+                }}
+              >
                 <Popup className='AIK-popup'>
                   <div className='min-w-52.5 p-3.5 text-white'>
                     <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>
                       {landmark.kind === 'arena'
-                        ? 'Hemmaarena'
-                        : landmark.kind === 'rasunda'
-                          ? 'Historisk arena · 1937–2012'
-                          : landmark.kind === 'stadion'
-                            ? 'Historisk arena · 1912–1937'
-                            : 'AIK:s födelseplats'}
+                        ? 'Hemmaarena · Herr'
+                        : landmark.kind === 'skytteholm'
+                          ? 'Hemmaarena · Dam'
+                          : landmark.kind === 'rasunda'
+                            ? 'Historisk arena · 1937–2012'
+                            : landmark.kind === 'stadion'
+                              ? 'Historisk arena · 1912–1937'
+                              : 'AIK:s födelseplats'}
                     </p>
                     <h3 className='mt-0.5 text-sm font-bold text-white'>{landmark.name}</h3>
                     <p className='text-xs text-white/65'>{landmark.subtitle}</p>
@@ -214,7 +215,10 @@ export default function MapApplication({ players }: MapApplicationProps) {
                   position={player.coordinates}
                   icon={createPlayerIcon(player, index)}
                   eventHandlers={{
-                    click: () => setActivePlayer(player),
+                    click: () => {
+                      setActiveLandmark(null);
+                      setActivePlayer(player);
+                    },
                   }}
                 />
               ))}
@@ -222,7 +226,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
 
             {activePlayer && (
               <Popup position={activePlayer.coordinates} closeButton={false} className='AIK-popup'>
-                <div className='relative min-w-55 p-4 text-white'>
+                <div className='relative min-w-[220px] p-4 text-white'>
                   <button
                     type='button'
                     onClick={closeActivePlayer}
@@ -249,24 +253,8 @@ export default function MapApplication({ players }: MapApplicationProps) {
                   </p>
                   {activePlayer.contractUntil && <p className='mt-0.5 text-[11px] text-white/55'>Kontrakt till {activePlayer.contractUntil}</p>}
 
-                  <div className='mt-3.5 flex items-center gap-3'>
-                    <button
-                      type='button'
-                      onClick={() => toggleFavorite(activePlayer.id)}
-                      className='inline-flex items-center gap-1.5 rounded-md bg-[#facc15] px-3 py-1.5 text-xs font-bold text-[#1f2328] transition hover:brightness-105'
-                    >
-                      {favorites.includes(activePlayer.id) ? (
-                        <>
-                          <FaStar /> Sparad
-                        </>
-                      ) : (
-                        <>
-                          <FaRegStar /> Spara
-                        </>
-                      )}
-                    </button>
-
-                    {activePlayer.profileUrl && (
+                  {activePlayer.profileUrl && (
+                    <div className='mt-3'>
                       <a
                         href={activePlayer.profileUrl}
                         target='_blank'
@@ -275,8 +263,8 @@ export default function MapApplication({ players }: MapApplicationProps) {
                       >
                         Profil
                       </a>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </Popup>
             )}
@@ -286,56 +274,146 @@ export default function MapApplication({ players }: MapApplicationProps) {
         </div>
       </div>
 
-      <aside className='flex flex-col rounded-2xl border border-white/10 bg-anthracite p-5 text-white shadow-sm lg:col-span-3'>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <FaStar className='text-[#facc15]' />
-          <h2 className='text-base font-bold text-white'>Sparade spelare</h2>
-          <span className='rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-white/80 tabular-nums'>{favoritePlayers.length}</span>
+      <aside className='flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#2a2e33] p-5 text-white shadow-sm lg:col-span-3'>
+        <div className='flex items-center justify-between border-b border-white/10 pb-3'>
+          <h2 className='text-base font-bold text-white'>Information</h2>
+          {(activePlayer || activeLandmark) && (
+            <button
+              type='button'
+              onClick={() => {
+                closeActivePlayer();
+                setActiveLandmark(null);
+              }}
+              className='text-xs font-semibold text-[#facc15] hover:underline'
+            >
+              Översikt
+            </button>
+          )}
         </div>
 
-        {favoritePlayers.length === 0 ? (
-          <p className='flex-1 rounded-xl border border-dashed border-white/15 p-4 text-xs leading-relaxed text-white/60'>
-            Klicka på en spelare på kartan och välj <span className='font-semibold text-[#facc15]'>Spara</span> för att lägga till i listan.
-          </p>
-        ) : (
-          <ul className='flex-1 space-y-3 overflow-y-auto'>
-            {favoritePlayers.map((player) => (
-              <li
-                key={player.id}
-                className='group flex items-start justify-between gap-2 rounded-xl border border-white/10 bg-[#1f2328]/70 p-3.5 transition hover:border-[#facc15]/60'
+        {activePlayer ? (
+          <div className='space-y-4'>
+            <div>
+              <div className='flex flex-wrap items-center gap-1.5'>
+                <span className='text-xs font-semibold text-[#facc15]'>
+                  {activePlayer.positionRole} · {activePlayer.squad}
+                </span>
+                {activePlayer.youthPlayer && (
+                  <span className='rounded-full border border-[#facc15]/50 bg-[#facc15]/15 px-2 py-0.5 text-[10px] font-bold text-[#facc15] uppercase'>
+                    AIK-ungdom
+                  </span>
+                )}
+              </div>
+              <h3 className='mt-1 text-lg font-bold text-white'>{activePlayer.name}</h3>
+              <p className='text-xs text-white/70'>
+                {activePlayer.age} år · {activePlayer.originLabel}
+              </p>
+              {activePlayer.contractUntil && <p className='mt-1 text-xs text-white/55'>Kontrakt till {activePlayer.contractUntil}</p>}
+            </div>
+
+            <div className='rounded-xl border border-white/10 bg-[#1f2328]/70 p-3.5 text-xs text-white/75'>
+              <p className='font-semibold text-white'>Avstånd till AIK-platser</p>
+              <p className='mt-1.5'>
+                Strawberry Arena:{' '}
+                <span className='font-semibold text-[#facc15] tabular-nums'>
+                  {Math.round(distanceKm(activePlayer.coordinates, STRAWBERRY_ARENA_COORDS))} km
+                </span>
+              </p>
+              <p className='mt-1'>
+                Skytteholms IP:{' '}
+                <span className='font-semibold text-[#facc15] tabular-nums'>
+                  {Math.round(distanceKm(activePlayer.coordinates, SKYTTEHOLMS_IP_COORDS))} km
+                </span>
+              </p>
+              <p className='mt-1'>
+                Biblioteksgatan 8:{' '}
+                <span className='font-semibold text-[#facc15] tabular-nums'>
+                  {Math.round(distanceKm(activePlayer.coordinates, BIBLIOTEKSGATAN_8_COORDS))} km
+                </span>
+              </p>
+            </div>
+
+            {activePlayer.profileUrl && (
+              <a
+                href={activePlayer.profileUrl}
+                target='_blank'
+                rel='noreferrer'
+                className='inline-flex w-full items-center justify-center rounded-lg bg-[#facc15] px-3 py-2 text-xs font-bold text-[#1f2328] transition hover:brightness-105'
               >
-                <button type='button' onClick={() => setActivePlayer(player)} className='flex-1 text-left'>
-                  <p className='text-sm font-semibold text-white group-hover:text-[#facc15]'>{player.name}</p>
-                  <p className='mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/65'>
-                    <FaMapMarkerAlt className='text-[10px] text-[#facc15]' />
-                    {player.positionRole} · {player.originLabel}
-                    {player.youthPlayer && (
-                      <span className='rounded bg-[#facc15]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#facc15]'>Ungdom</span>
-                    )}
-                  </p>
-                </button>
+                Öppna spelarprofil
+              </a>
+            )}
+          </div>
+        ) : activeLandmark ? (
+          <div className='space-y-4'>
+            <div>
+              <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>{activeLandmark.subtitle}</p>
+              <h3 className='mt-1 text-lg font-bold text-white'>{activeLandmark.name}</h3>
+              <p className='mt-2 text-xs leading-relaxed text-white/80'>{activeLandmark.description}</p>
+            </div>
 
-                <button
-                  type='button'
-                  onClick={() => toggleFavorite(player.id)}
-                  aria-label={`Ta bort ${player.name}`}
-                  className='rounded p-1 text-white/55 transition hover:bg-white/10 hover:text-white'
-                >
-                  <IoCloseOutline className='text-base' />
-                </button>
-              </li>
-            ))}
-          </ul>
+            <button
+              type='button'
+              onClick={() => mapRef.current?.flyTo(activeLandmark.coordinates, 14, { duration: 0.6 })}
+              className='w-full rounded-lg bg-[#facc15] px-3 py-2 text-xs font-bold text-[#1f2328] transition hover:brightness-105'
+            >
+              Zooma in på platsen
+            </button>
+          </div>
+        ) : (
+          <div className='space-y-4'>
+            <div className='grid grid-cols-2 gap-2.5'>
+              <div className='rounded-xl border border-white/10 bg-[#1f2328]/70 p-3'>
+                <p className='text-[11px] text-white/60'>Visade spelare</p>
+                <p className='mt-1 text-xl font-bold tabular-nums'>{filteredPlayers.length}</p>
+              </div>
+              <div className='rounded-xl border border-white/10 bg-[#1f2328]/70 p-3'>
+                <p className='text-[11px] text-white/60'>AIK-ungdom</p>
+                <p className='mt-1 text-xl font-bold text-[#facc15] tabular-nums'>{youthCount}</p>
+              </div>
+            </div>
+
+            <div className='rounded-xl border border-white/10 bg-[#1f2328]/70 p-3.5 text-xs text-white/75'>
+              <p className='font-semibold text-white'>Truppfördelning i filter</p>
+              <p className='mt-1.5'>
+                Herr: <span className='font-semibold text-white tabular-nums'>{mensCount}</span> · Dam:{' '}
+                <span className='font-semibold text-white tabular-nums'>{womensCount}</span>
+              </p>
+            </div>
+
+            {filteredPlayers.length === 0 && (
+              <button
+                type='button'
+                onClick={resetFilters}
+                className='w-full rounded-lg border border-[#facc15]/50 bg-[#facc15]/15 px-3 py-2 text-xs font-semibold text-[#facc15] transition hover:bg-[#facc15]/25'
+              >
+                Nollställ filter
+              </button>
+            )}
+
+            <div>
+              <p className='mb-2 text-[11px] font-semibold tracking-wide text-white/60 uppercase'>AIK-landmärken</p>
+              <ul className='space-y-1.5'>
+                {AIKLandmarks.map((landmark) => (
+                  <li key={landmark.id}>
+                    <button
+                      type='button'
+                      onClick={() => {
+                        closeActivePlayer();
+                        setActiveLandmark(landmark);
+                        mapRef.current?.flyTo(landmark.coordinates, 14, { duration: 0.6 });
+                      }}
+                      className='flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#1f2328]/60 px-3 py-2 text-left text-xs transition hover:border-[#facc15]/60'
+                    >
+                      <span className='font-medium text-white'>{landmark.name}</span>
+                      <FaMapMarkerAlt className='text-[10px] text-[#facc15]' />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         )}
-
-        <button
-          type='button'
-          onClick={clearFavorites}
-          disabled={favoritePlayers.length === 0}
-          className='mt-4 w-full rounded-lg border border-white/15 px-3 py-2.5 text-xs font-semibold text-white/85 transition hover:border-[#facc15]/60 hover:text-[#facc15] disabled:cursor-not-allowed disabled:opacity-40'
-        >
-          Rensa lista
-        </button>
       </aside>
     </div>
   );
