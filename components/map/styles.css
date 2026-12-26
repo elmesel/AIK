@@ -1,79 +1,13 @@
-.aik-popup .leaflet-popup-content-wrapper {
-  background-color: #2a2e33;
-  color: #ffffff;
-  border: 1px solid rgba(250, 204, 21, 0.55);
-  border-radius: 0.75rem;
-  padding: 0;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-}
-
-.aik-popup .leaflet-popup-content {
-  margin: 0;
-  line-height: 1.4;
-}
-
-.aik-popup .leaflet-popup-tip {
-  background-color: #2a2e33;
-  border-right: 1px solid rgba(250, 204, 21, 0.55);
-  border-bottom: 1px solid rgba(250, 204, 21, 0.55);
-}
-
-.aik-player-marker {
-  border-radius: 9999px;
-  border: 2px solid #facc15;
-  object-fit: cover;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-.aik-pin-marker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-.aik-pin-marker--gold {
-  background-color: #facc15;
-  color: #1f2328;
-  border: 2px solid #fef08a;
-}
-
-.aik-pin-marker--dark {
-  background-color: #2a2e33;
-  color: #f3f4f6;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-}
-
-.dark-tiles {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95);
-}
-
-/* Custom AIK styling for cluster circles */
-.marker-cluster-small,
-.marker-cluster-medium,
-.marker-cluster-large {
-  background-color: rgba(250, 204, 21, 0.25) !important;
-}
-
-.marker-cluster-small div,
-.marker-cluster-medium div,
-.marker-cluster-large div {
-  background-color: #facc15 !important;
-  color: #1f2328 !important;
-  font-weight: 800;
-  font-size: 0.8rem;
-  border: 2px solid #2a2e33;
-}
-
 /* OpenStreetMap dark mode filter (no CARTO API key needed) */
 .dark-tiles {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95);
 }
 
+.leaflet-container {
+  z-index: 0;
+}
+
+/* Popup styling */
 .AIK-popup .leaflet-popup-content-wrapper {
   background-color: #2a2e33;
   color: #ffffff;
@@ -94,6 +28,7 @@
   border-bottom: 1px solid rgba(250, 204, 21, 0.55);
 }
 
+/* Player markers */
 .AIK-player-marker {
   border-radius: 9999px;
   border: 2px solid #facc15;
@@ -124,21 +59,50 @@
   border: 2px solid rgba(255, 255, 255, 0.35);
 }
 
-/* Custom AIK styling for cluster circles */
-.marker-cluster-small,
-.marker-cluster-medium,
-.marker-cluster-large {
-  background-color: rgba(250, 204, 21, 0.25) !important;
+.AIK-pin-marker--youth {
+  box-shadow:
+    0 0 0 2px #1f2328,
+    0 0 0 4px rgba(250, 204, 21, 0.7),
+    0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
-.marker-cluster-small div,
-.marker-cluster-medium div,
-.marker-cluster-large div {
-  background-color: #facc15 !important;
-  color: #1f2328 !important;
+/* Custom AIK shield clusters (earliest rounded border-radius version) */
+.AIK-cluster-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.AIK-cluster-shield {
+  display: grid;
+  place-items: center;
+  background-color: #1f2328;
+  color: #facc15;
+  border: 1.5px solid rgba(250, 204, 21, 0.8);
+  border-radius: 10px 10px 18px 18px;
   font-weight: 800;
   font-size: 0.8rem;
-  border: 2px solid #2a2e33;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease;
+}
+
+.AIK-cluster-wrapper:hover .AIK-cluster-shield {
+  transform: translateY(-1px) scale(1.04);
+  border-color: #facc15;
+}
+
+.AIK-cluster-shield--medium {
+  background-color: #2a2e33;
+  font-size: 0.85rem;
+}
+
+.AIK-cluster-shield--large {
+  background-color: #facc15;
+  color: #1f2328;
+  border-color: #2a2e33;
+  font-size: 0.9rem;
 }
 
 /* Landmark markers */
@@ -168,15 +132,4 @@
   background-color: #facc15;
   border-color: #1f2328;
   color: #1f2328;
-}
-
-.AIK-pin-marker--youth {
-  box-shadow:
-    0 0 0 2px #1f2328,
-    0 0 0 4px rgba(250, 204, 21, 0.7),
-    0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-.leaflet-container {
-  z-index: 0;
 }

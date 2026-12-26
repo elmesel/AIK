@@ -47,15 +47,10 @@ function distanceKm(a: [number, number], b: [number, number]): number {
 
 const createLandmarkIcon = (kind: AIKLandmark['kind']) => {
   const icons: Record<AIKLandmark['kind'], string> = {
-    // Modern oval stadium (Strawberry Arena)
     arena: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8.5" rx="8.5" ry="3.5"/><path d="M3.5 8.5v5.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5V8.5"/><path d="M7.5 11.5v5.5"/><path d="M16.5 11.5v5.5"/><path d="M12 12v5.5"/></svg>`,
-    // Skytteholms IP: clean floodlight mast + vaulted stand arches
     skytteholm: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M2.5 5h3"/><path d="M3 19h19"/><path d="M7.5 19v-5.5a2.75 2.75 0 0 1 5.5 0V19"/><path d="M13 19v-5.5a2.75 2.75 0 0 1 5.5 0V19"/><path d="M18.5 19v-4.5a2.25 2.25 0 0 1 3 0"/></svg>`,
-    // Classic Råsunda stadion silhouette with central tower, sloped roofs and cross-bracing
     rasunda: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><rect x="9.5" y="4.5" width="4.5" height="14" rx="0.5" fill="currentColor" fill-opacity="0.18"/><path d="M10.5 7.5h2.5M10.5 10.5h2.5M10.5 13.5h2.5"/><path d="M2.5 18.5v-6l7-2.5v8.5"/><path d="M2.5 14.5h7M5 13.5v5M7.2 12.7v5.8"/><path d="M14 10l7.5 2.5v6"/><path d="M14 14.2h7.5"/><path d="M14.5 14.2l3 4.3M17.5 14.2l-3 4.3M18 14.2l3 4.3M21 14.2l-3 4.3"/></svg>`,
-    // Medieval brick castle facade + twin towers (Stockholms stadion)
     stadion: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M4 19V7h3v3h10V7h3v12"/><path d="M3 7h1v-1.5h1V7h1v-1.5h1V7"/><path d="M17 7h1v-1.5h1V7h1v-1.5h1V7"/><path d="M9 19v-3a3 3 0 0 1 6 0v3"/><path d="M7 13h10"/></svg>`,
-    // Founding star (Biblioteksgatan 8)
     origin: `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35L2.78 9.2l6.37-.93L12 2.5z"/></svg>`,
   };
 
@@ -127,9 +122,9 @@ export default function MapApplication({ players }: MapApplicationProps) {
         <div className='flex flex-col gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
-              AIK Truppkarta
+              AIK Spelarkarta
             </span>
-            <h1 className='mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Spelare &amp; ursprung</h1>
+            <h1 className='mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Föredetta AIK-spelare i världen</h1>
           </div>
 
           <div className='flex flex-wrap items-center gap-2.5'>
@@ -187,7 +182,6 @@ export default function MapApplication({ players }: MapApplicationProps) {
           <MapContainer center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} closePopupOnClick={false} ref={mapRef} className='h-full w-full'>
             <TileLayer attribution='&copy; OpenStreetMap contributors' url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' className='dark-tiles' />
 
-            {/* Historic and current AIK landmarks (always visible, never clustered) */}
             {AIKLandmarks.map((landmark) => (
               <Marker
                 key={landmark.id}
@@ -221,7 +215,23 @@ export default function MapApplication({ players }: MapApplicationProps) {
               </Marker>
             ))}
 
-            <MarkerClusterGroup chunkedLoading maxClusterRadius={40}>
+            <MarkerClusterGroup
+              chunkedLoading
+              maxClusterRadius={40}
+              showCoverageOnHover={false}
+              iconCreateFunction={(cluster) => {
+                const count = cluster.getChildCount();
+                const size = count >= 20 ? 46 : count >= 8 ? 42 : 38;
+                const tierClass = count >= 20 ? 'AIK-cluster-shield--large' : count >= 8 ? 'AIK-cluster-shield--medium' : 'AIK-cluster-shield--small';
+
+                return L.divIcon({
+                  html: `<div class="AIK-cluster-shield ${tierClass}" style="width:${size}px;height:${size}px;"><span>${count}</span></div>`,
+                  className: 'AIK-cluster-wrapper',
+                  iconSize: [size, size],
+                  iconAnchor: [size / 2, size / 2],
+                });
+              }}
+            >
               {filteredPlayers.map((player, index) => (
                 <Marker
                   key={player.id}
