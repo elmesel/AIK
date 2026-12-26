@@ -17,8 +17,14 @@ interface MapApplicationProps {
   players: AIKMapPlayer[];
 }
 
+interface MarkerClusterLike {
+  getChildCount: () => number;
+}
+
 const DEFAULT_CENTER: [number, number] = [59.355, 18.035];
 const DEFAULT_ZOOM = 5;
+const LANDMARK_ZOOM = 14;
+const PLAYER_ZOOM = 12;
 const SQUAD_FILTERS = ['Alla', 'Herr', 'Dam'] as const;
 const ROLE_FILTERS = ['Alla', 'Målvakt', 'Försvarare', 'Mittfältare', 'Anfallare'] as const;
 
@@ -45,10 +51,25 @@ function distanceKm(a: [number, number], b: [number, number]): number {
   return 2 * earthRadiusKm * Math.asin(Math.sqrt(h));
 }
 
+function getLandmarkCategoryLabel(kind: AIKLandmark['kind']): string {
+  switch (kind) {
+    case 'arena':
+      return 'Hemmaarena · Herr';
+    case 'skytteholm':
+      return 'Hemmaarena · Dam';
+    case 'rasunda':
+      return 'Historisk arena · 1937–2012';
+    case 'stadion':
+      return 'Historisk arena · 1912–1937';
+    case 'origin':
+      return 'AIK:s födelseplats';
+  }
+}
+
 const createLandmarkIcon = (kind: AIKLandmark['kind']) => {
   const icons: Record<AIKLandmark['kind'], string> = {
     arena: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8.5" rx="8.5" ry="3.5"/><path d="M3.5 8.5v5.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5V8.5"/><path d="M7.5 11.5v5.5"/><path d="M16.5 11.5v5.5"/><path d="M12 12v5.5"/></svg>`,
-    skytteholm: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M2.5 5h3"/><path d="M3 19h19"/><path d="M7.5 19v-5.5a2.75 2.75 0 0 1 5.5 0V19"/><path d="M13 19v-5.5a2.75 2.75 0 0 1 5.5 0V19"/><path d="M18.5 19v-4.5a2.25 2.25 0 0 1 3 0"/></svg>`,
+    skytteholm: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18v-5l4-2h6l4 2v5"/><path d="M8 14.5h8"/><path d="M6 11V5l5 2-5 2"/></svg>`,
     rasunda: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><rect x="9.5" y="4.5" width="4.5" height="14" rx="0.5" fill="currentColor" fill-opacity="0.18"/><path d="M10.5 7.5h2.5M10.5 10.5h2.5M10.5 13.5h2.5"/><path d="M2.5 18.5v-6l7-2.5v8.5"/><path d="M2.5 14.5h7M5 13.5v5M7.2 12.7v5.8"/><path d="M14 10l7.5 2.5v6"/><path d="M14 14.2h7.5"/><path d="M14.5 14.2l3 4.3M17.5 14.2l-3 4.3M18 14.2l3 4.3M21 14.2l-3 4.3"/></svg>`,
     stadion: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M4 19V7h3v3h10V7h3v12"/><path d="M3 7h1v-1.5h1V7h1v-1.5h1V7"/><path d="M17 7h1v-1.5h1V7h1v-1.5h1V7"/><path d="M9 19v-3a3 3 0 0 1 6 0v3"/><path d="M7 13h10"/></svg>`,
     origin: `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35L2.78 9.2l6.37-.93L12 2.5z"/></svg>`,
@@ -68,6 +89,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
   const [onlyYouthPlayers, setOnlyYouthPlayers] = useState(false);
   const [activePlayer, setActivePlayer] = useState<AIKMapPlayer | null>(null);
   const [activeLandmark, setActiveLandmark] = useState<AIKLandmark | null>(null);
+  const [savedZoom, setSavedZoom] = useState<number>(DEFAULT_ZOOM);
   const mapRef = useRef<LeafletMap | null>(null);
 
   const filteredPlayers = useMemo(() => {
@@ -105,9 +127,29 @@ export default function MapApplication({ players }: MapApplicationProps) {
     });
   };
 
+  const captureCurrentZoom = () => {
+    if (mapRef.current) {
+      setSavedZoom(mapRef.current.getZoom());
+    }
+  };
+
   const closeActivePlayer = () => {
     mapRef.current?.closePopup();
     setActivePlayer(null);
+  };
+
+  const resetSelectionToOverview = () => {
+    mapRef.current?.closePopup();
+    setActivePlayer(null);
+    setActiveLandmark(null);
+    mapRef.current?.flyTo(DEFAULT_CENTER, savedZoom, { duration: 0.5 });
+  };
+
+  const selectLandmark = (landmark: AIKLandmark, zoom = LANDMARK_ZOOM) => {
+    captureCurrentZoom();
+    setActivePlayer(null);
+    setActiveLandmark(landmark);
+    mapRef.current?.flyTo(landmark.coordinates, zoom, { duration: 0.6 });
   };
 
   const resetFilters = () => {
@@ -122,9 +164,9 @@ export default function MapApplication({ players }: MapApplicationProps) {
         <div className='flex flex-col gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
-              AIK Spelarkarta
+              AIK Truppkarta
             </span>
-            <h1 className='mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Föredetta AIK-spelare i världen</h1>
+            <h1 className='mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Spelare &amp; ursprung</h1>
           </div>
 
           <div className='flex flex-wrap items-center gap-2.5'>
@@ -189,24 +231,13 @@ export default function MapApplication({ players }: MapApplicationProps) {
                 icon={createLandmarkIcon(landmark.kind)}
                 eventHandlers={{
                   click: () => {
-                    closeActivePlayer();
-                    setActiveLandmark(landmark);
+                    selectLandmark(landmark);
                   },
                 }}
               >
                 <Popup className='AIK-popup'>
                   <div className='min-w-52.5 p-3.5 text-white'>
-                    <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>
-                      {landmark.kind === 'arena'
-                        ? 'Hemmaarena · Herr'
-                        : landmark.kind === 'skytteholm'
-                          ? 'Hemmaarena · Dam'
-                          : landmark.kind === 'rasunda'
-                            ? 'Historisk arena · 1937–2012'
-                            : landmark.kind === 'stadion'
-                              ? 'Historisk arena · 1912–1937'
-                              : 'AIK:s födelseplats'}
-                    </p>
+                    <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>{getLandmarkCategoryLabel(landmark.kind)}</p>
                     <h3 className='mt-0.5 text-sm font-bold text-white'>{landmark.name}</h3>
                     <p className='text-xs text-white/65'>{landmark.subtitle}</p>
                     <p className='mt-2 text-xs leading-relaxed text-white/80'>{landmark.description}</p>
@@ -219,7 +250,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
               chunkedLoading
               maxClusterRadius={40}
               showCoverageOnHover={false}
-              iconCreateFunction={(cluster) => {
+              iconCreateFunction={(cluster: MarkerClusterLike) => {
                 const count = cluster.getChildCount();
                 const size = count >= 20 ? 46 : count >= 8 ? 42 : 38;
                 const tierClass = count >= 20 ? 'AIK-cluster-shield--large' : count >= 8 ? 'AIK-cluster-shield--medium' : 'AIK-cluster-shield--small';
@@ -239,6 +270,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
                   icon={createPlayerIcon(player, index)}
                   eventHandlers={{
                     click: () => {
+                      captureCurrentZoom();
                       setActiveLandmark(null);
                       setActivePlayer(player);
                     },
@@ -292,7 +324,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
               </Popup>
             )}
 
-            {activePlayer && <FlyToMarker position={activePlayer.coordinates} zoomLevel={12} />}
+            {activePlayer && <FlyToMarker position={activePlayer.coordinates} zoomLevel={PLAYER_ZOOM} />}
           </MapContainer>
         </div>
       </div>
@@ -301,14 +333,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
         <div className='flex items-center justify-between border-b border-white/10 pb-3'>
           <h2 className='text-base font-bold text-white'>Information</h2>
           {(activePlayer || activeLandmark) && (
-            <button
-              type='button'
-              onClick={() => {
-                closeActivePlayer();
-                setActiveLandmark(null);
-              }}
-              className='text-xs font-semibold text-[#facc15] hover:underline'
-            >
+            <button type='button' onClick={resetSelectionToOverview} className='text-xs font-semibold text-[#facc15] hover:underline'>
               Översikt
             </button>
           )}
@@ -370,18 +395,56 @@ export default function MapApplication({ players }: MapApplicationProps) {
         ) : activeLandmark ? (
           <div className='space-y-4'>
             <div>
-              <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>{activeLandmark.subtitle}</p>
+              <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>{getLandmarkCategoryLabel(activeLandmark.kind)}</p>
               <h3 className='mt-1 text-lg font-bold text-white'>{activeLandmark.name}</h3>
+              <p className='text-xs text-white/65'>{activeLandmark.subtitle}</p>
               <p className='mt-2 text-xs leading-relaxed text-white/80'>{activeLandmark.description}</p>
             </div>
 
-            <button
-              type='button'
-              onClick={() => mapRef.current?.flyTo(activeLandmark.coordinates, 14, { duration: 0.6 })}
-              className='w-full rounded-lg bg-[#facc15] px-3 py-2 text-xs font-bold text-[#1f2328] transition hover:brightness-105'
-            >
-              Zooma in på platsen
-            </button>
+            <div className='rounded-xl border border-white/10 bg-[#1f2328]/70 p-3.5 text-xs text-white/75'>
+              <p className='font-semibold text-white'>Platsfakta</p>
+              <p className='mt-1.5 tabular-nums'>
+                Koordinater:{' '}
+                <span className='text-white'>
+                  {activeLandmark.coordinates[0].toFixed(4)}, {activeLandmark.coordinates[1].toFixed(4)}
+                </span>
+              </p>
+              <p className='mt-1.5'>
+                Strawberry Arena:{' '}
+                <span className='font-semibold text-[#facc15] tabular-nums'>
+                  {Math.round(distanceKm(activeLandmark.coordinates, STRAWBERRY_ARENA_COORDS))} km
+                </span>
+              </p>
+              <p className='mt-1'>
+                Skytteholms IP:{' '}
+                <span className='font-semibold text-[#facc15] tabular-nums'>
+                  {Math.round(distanceKm(activeLandmark.coordinates, SKYTTEHOLMS_IP_COORDS))} km
+                </span>
+              </p>
+              <p className='mt-1'>
+                Biblioteksgatan 8:{' '}
+                <span className='font-semibold text-[#facc15] tabular-nums'>
+                  {Math.round(distanceKm(activeLandmark.coordinates, BIBLIOTEKSGATAN_8_COORDS))} km
+                </span>
+              </p>
+            </div>
+
+            <div className='space-y-2'>
+              <button
+                type='button'
+                onClick={() => mapRef.current?.flyTo(activeLandmark.coordinates, 16, { duration: 0.6 })}
+                className='w-full rounded-lg bg-[#facc15] px-3 py-2 text-xs font-bold text-[#1f2328] transition hover:brightness-105'
+              >
+                Zooma in på platsen
+              </button>
+              <button
+                type='button'
+                onClick={resetSelectionToOverview}
+                className='w-full rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white/85 transition hover:border-[#facc15]/60 hover:text-[#facc15]'
+              >
+                Återställ kartvy
+              </button>
+            </div>
           </div>
         ) : (
           <div className='space-y-4'>
@@ -421,11 +484,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
                   <li key={landmark.id}>
                     <button
                       type='button'
-                      onClick={() => {
-                        closeActivePlayer();
-                        setActiveLandmark(landmark);
-                        mapRef.current?.flyTo(landmark.coordinates, 14, { duration: 0.6 });
-                      }}
+                      onClick={() => selectLandmark(landmark)}
                       className='flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#1f2328]/60 px-3 py-2 text-left text-xs transition hover:border-[#facc15]/60'
                     >
                       <span className='font-medium text-white'>{landmark.name}</span>
