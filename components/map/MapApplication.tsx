@@ -18,6 +18,7 @@ interface MapApplicationProps {
 
 const STORAGE_KEY = 'AIK_favorited_players_v1';
 const DEFAULT_CENTER: [number, number] = [59.355, 18.035];
+const DEFAULT_ZOOM = 5;
 const SQUAD_FILTERS = ['Alla', 'Herr', 'Dam'] as const;
 const ROLE_FILTERS = ['Alla', 'Målvakt', 'Försvarare', 'Mittfältare', 'Anfallare'] as const;
 
@@ -54,9 +55,9 @@ const createLandmarkIcon = (kind: AIKLandmark['kind']) => {
 export default function MapApplication({ players }: MapApplicationProps) {
   const [selectedSquad, setSelectedSquad] = useState<(typeof SQUAD_FILTERS)[number]>('Alla');
   const [selectedRole, setSelectedRole] = useState<(typeof ROLE_FILTERS)[number]>('Alla');
+  const [onlyYouthPlayers, setOnlyYouthPlayers] = useState(false);
   const [activePlayer, setActivePlayer] = useState<AIKMapPlayer | null>(null);
   const [favorites, setFavorites] = useState<number[]>([]);
-  const [savedZoom, setSavedZoom] = useState<number>(11);
   const mapRef = useRef<LeafletMap | null>(null);
 
   useEffect(() => {
@@ -94,28 +95,31 @@ export default function MapApplication({ players }: MapApplicationProps) {
     return players.filter((player) => {
       const matchesSquad = selectedSquad === 'Alla' || player.squad === selectedSquad;
       const matchesRole = selectedRole === 'Alla' || player.positionRole === selectedRole;
-      return matchesSquad && matchesRole;
+      const matchesYouth = !onlyYouthPlayers || player.youthPlayer;
+      return matchesSquad && matchesRole && matchesYouth;
     });
-  }, [players, selectedSquad, selectedRole]);
+  }, [players, selectedSquad, selectedRole, onlyYouthPlayers]);
 
   const favoritePlayers = useMemo(() => {
     return favorites.map((id) => players.find((player) => player.id === id)).filter((player): player is AIKMapPlayer => Boolean(player));
   }, [favorites, players]);
 
   const createPlayerIcon = (player: AIKMapPlayer, index: number) => {
+    const youthClass = player.youthPlayer ? 'AIK-pin-marker--youth' : '';
+
     if (player.imageUrl) {
       return new L.Icon({
         iconUrl: player.imageUrl,
         iconSize: [40, 40],
         iconAnchor: [20, 20],
-        className: 'AIK-player-marker',
+        className: `AIK-player-marker ${youthClass}`.trim(),
       });
     }
 
     const toneClass = activePlayer?.id === player.id || index % 2 === 0 ? 'AIK-pin-marker--gold' : 'AIK-pin-marker--dark';
 
     return L.divIcon({
-      className: `AIK-pin-marker ${toneClass}`,
+      className: `AIK-pin-marker ${toneClass} ${youthClass}`.trim(),
       html: `<span>${getInitials(player.name)}</span>`,
       iconSize: [38, 38],
       iconAnchor: [19, 19],
@@ -129,7 +133,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
 
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
-      <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#2a2e33] text-white shadow-sm lg:col-span-9'>
+      <div className='flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-anthracite text-white shadow-sm lg:col-span-9'>
         <div className='flex flex-col gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
@@ -138,7 +142,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
             <h1 className='mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Spelare &amp; ursprung</h1>
           </div>
 
-          <div className='flex flex-wrap gap-2.5'>
+          <div className='flex flex-wrap items-center gap-2.5'>
             <select
               aria-label='Filtrera trupp'
               value={selectedSquad}
@@ -164,18 +168,28 @@ export default function MapApplication({ players }: MapApplicationProps) {
                 </option>
               ))}
             </select>
+
+            <label className='inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#1f2328] px-3.5 py-2 text-sm text-white transition hover:border-[#facc15]/60'>
+              <input
+                type='checkbox'
+                checked={onlyYouthPlayers}
+                onChange={(e) => setOnlyYouthPlayers(e.target.checked)}
+                className='accent-[#facc15]'
+              />
+              AIK-ungdom
+            </label>
           </div>
         </div>
 
-        <div className='h-[520px] w-full'>
-          <MapContainer center={DEFAULT_CENTER} zoom={savedZoom} closePopupOnClick={false} ref={mapRef} className='h-full w-full'>
+        <div className='h-130 w-full'>
+          <MapContainer center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} closePopupOnClick={false} ref={mapRef} className='h-full w-full'>
             <TileLayer attribution='&copy; OpenStreetMap contributors' url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' className='dark-tiles' />
 
             {/* Historic and current AIK landmarks (always visible, never clustered) */}
             {AIKLandmarks.map((landmark) => (
               <Marker key={landmark.id} position={landmark.coordinates} icon={createLandmarkIcon(landmark.kind)}>
                 <Popup className='AIK-popup'>
-                  <div className='min-w-[210px] p-3.5 text-white'>
+                  <div className='min-w-52.5 p-3.5 text-white'>
                     <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>
                       {landmark.kind === 'arena'
                         ? 'Hemmaarena'
@@ -200,12 +214,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
                   position={player.coordinates}
                   icon={createPlayerIcon(player, index)}
                   eventHandlers={{
-                    click: () => {
-                      if (mapRef.current) {
-                        setSavedZoom(mapRef.current.getZoom());
-                      }
-                      setActivePlayer(player);
-                    },
+                    click: () => setActivePlayer(player),
                   }}
                 />
               ))}
@@ -213,7 +222,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
 
             {activePlayer && (
               <Popup position={activePlayer.coordinates} closeButton={false} className='AIK-popup'>
-                <div className='relative min-w-[220px] p-4 text-white'>
+                <div className='relative min-w-55 p-4 text-white'>
                   <button
                     type='button'
                     onClick={closeActivePlayer}
@@ -223,11 +232,22 @@ export default function MapApplication({ players }: MapApplicationProps) {
                     <IoCloseOutline className='text-lg' />
                   </button>
 
-                  <p className='text-xs font-semibold text-[#facc15]'>{activePlayer.positionRole}</p>
-                  <h2 className='pr-6 text-base font-bold text-white'>{activePlayer.name}</h2>
+                  <div className='flex flex-wrap items-center gap-1.5 pr-6'>
+                    <p className='text-xs font-semibold text-[#facc15]'>
+                      {activePlayer.positionRole} · {activePlayer.squad}
+                    </p>
+                    {activePlayer.youthPlayer && (
+                      <span className='rounded-full border border-[#facc15]/50 bg-[#facc15]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#facc15] uppercase'>
+                        AIK-ungdom
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className='mt-0.5 pr-6 text-base font-bold text-white'>{activePlayer.name}</h2>
                   <p className='mt-1 text-xs text-white/70'>
                     {activePlayer.age} år · {activePlayer.originLabel}
                   </p>
+                  {activePlayer.contractUntil && <p className='mt-0.5 text-[11px] text-white/55'>Kontrakt till {activePlayer.contractUntil}</p>}
 
                   <div className='mt-3.5 flex items-center gap-3'>
                     <button
@@ -266,7 +286,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
         </div>
       </div>
 
-      <aside className='flex flex-col rounded-2xl border border-white/10 bg-[#2a2e33] p-5 text-white shadow-sm lg:col-span-3'>
+      <aside className='flex flex-col rounded-2xl border border-white/10 bg-anthracite p-5 text-white shadow-sm lg:col-span-3'>
         <div className='mb-4 flex items-center gap-2.5'>
           <FaStar className='text-[#facc15]' />
           <h2 className='text-base font-bold text-white'>Sparade spelare</h2>
@@ -286,9 +306,12 @@ export default function MapApplication({ players }: MapApplicationProps) {
               >
                 <button type='button' onClick={() => setActivePlayer(player)} className='flex-1 text-left'>
                   <p className='text-sm font-semibold text-white group-hover:text-[#facc15]'>{player.name}</p>
-                  <p className='mt-1 flex items-center gap-1.5 text-xs text-white/65'>
+                  <p className='mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/65'>
                     <FaMapMarkerAlt className='text-[10px] text-[#facc15]' />
                     {player.positionRole} · {player.originLabel}
+                    {player.youthPlayer && (
+                      <span className='rounded bg-[#facc15]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#facc15]'>Ungdom</span>
+                    )}
                   </p>
                 </button>
 
