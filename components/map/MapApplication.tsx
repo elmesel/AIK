@@ -123,11 +123,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
   };
 
   const closeActivePlayer = () => {
-    const map = mapRef.current;
-    if (map && activePlayer) {
-      map.closePopup();
-      map.flyTo(DEFAULT_CENTER, savedZoom, { duration: 0.5 });
-    }
+    mapRef.current?.closePopup();
     setActivePlayer(null);
   };
 
