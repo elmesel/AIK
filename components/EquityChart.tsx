@@ -6,6 +6,11 @@ interface EquityChartProps {
   data: EquityEntry[];
 }
 
+// Deterministic formatter to prevent SSR/client hydration mismatches
+function formatMkr(value: number): string {
+  return `${value.toFixed(1).replace('.', ',')} Mkr`;
+}
+
 export default function EquityChart({ data }: EquityChartProps) {
   if (!data || data.length === 0) return null;
 
@@ -39,10 +44,10 @@ export default function EquityChart({ data }: EquityChartProps) {
   )} L ${points[0].x.toFixed(1)} ${(padTop + chartH).toFixed(1)} Z`;
 
   return (
-    <div className='rounded-lg border border-line bg-surface p-6 shadow-sm'>
+    <div className='rounded-xl border border-line bg-surface p-6 shadow-sm'>
       <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
         <div>
-          <h2 className='text-base font-bold text-ink'>Eget kapital över tid (Mkr)</h2>
+          <h2 className='font-display text-lg font-bold text-ink'>Eget kapital över tid (Mkr)</h2>
           <p className='mt-1 flex items-center gap-2 text-xs text-muted'>
             <span className='inline-block h-2.5 w-2.5 rounded-full border-2 border-[#ffdf00] bg-zinc-900' />
             Eget kapital · AIK Fotboll AB
@@ -89,14 +94,7 @@ export default function EquityChart({ data }: EquityChartProps) {
             <g key={p.period}>
               <circle cx={p.x} cy={p.y} r='7' fill='#ffdf00' fillOpacity='0.35' />
               <circle cx={p.x} cy={p.y} r='4' fill='#18181b' stroke='#ffdf00' strokeWidth='1.5'>
-                <title>
-                  {p.period}:{' '}
-                  {p.equityMkr.toLocaleString('sv-SE', {
-                    minimumFractionDigits: 1,
-                    maximumFractionDigits: 1,
-                  })}{' '}
-                  Mkr{p.note ? ` – ${p.note}` : ''}
-                </title>
+                <title>{`${p.period}: ${formatMkr(p.equityMkr)}${p.note ? ` – ${p.note}` : ''}`}</title>
               </circle>
 
               {/* Show evenly spaced X-axis labels plus key milestone years */}

@@ -10,6 +10,10 @@ interface EquityBumpChartProps {
   standingsData: ClubStandingsHistory[];
 }
 
+function formatDecimal(value: number): string {
+  return value.toFixed(1).replace('.', ',');
+}
+
 export default function EquityBumpChart({ equityData, standingsData }: EquityBumpChartProps) {
   const [mode, setMode] = useState<ViewMode>('equity');
   const [hoveredClub, setHoveredClub] = useState<string | null>(null);
@@ -71,7 +75,7 @@ export default function EquityBumpChart({ equityData, standingsData }: EquityBum
         points: club.history.map((p) => ({
           year: p.year,
           value: p.equityMkr,
-          label: `${p.equityMkr.toFixed(1)} Mkr`,
+          label: `${formatDecimal(p.equityMkr)} Mkr`,
         })),
       }));
     }
@@ -102,7 +106,7 @@ export default function EquityBumpChart({ equityData, standingsData }: EquityBum
         </div>
 
         {/* Toggle between annual equity amounts and league standings */}
-        <div role='group' aria-label='Växla visningsläge' className='inline-flex self-start rounded-lg border border-white/15 bg-white/[0.05] p-1'>
+        <div role='group' aria-label='Växla visningsläge' className='inline-flex self-start rounded-lg border border-white/15 bg-white/5 p-1'>
           <button
             type='button'
             onClick={() => {
@@ -133,7 +137,7 @@ export default function EquityBumpChart({ equityData, standingsData }: EquityBum
       </div>
 
       <div className='w-full overflow-x-auto'>
-        <svg viewBox={`0 0 ${width} ${height}`} className='h-auto w-full min-w-[660px]' role='img'>
+        <svg viewBox={`0 0 ${width} ${height}`} className='h-auto w-full min-w-165' role='img'>
           {/* Y-axis gridlines */}
           {yTicks.map((tick) => {
             const y = getY(tick);
@@ -214,9 +218,7 @@ export default function EquityBumpChart({ equityData, standingsData }: EquityBum
 
                 {plotted.map((p) => (
                   <g key={p.year}>
-                    <title>
-                      {item.club} ({p.year}): {p.label}
-                    </title>
+                    <title>{`${item.club} (${p.year}): ${p.label}`}</title>
                     <circle
                       cx={p.x}
                       cy={p.y}
@@ -232,7 +234,7 @@ export default function EquityBumpChart({ equityData, standingsData }: EquityBum
                         textAnchor='middle'
                         className={`text-[10px] font-semibold tabular-nums ${item.highlight ? 'fill-accent' : 'fill-white'}`}
                       >
-                        {mode === 'equity' ? p.value.toFixed(1) : p.value}
+                        {mode === 'equity' ? formatDecimal(p.value) : p.value}
                       </text>
                     )}
                   </g>
@@ -246,7 +248,7 @@ export default function EquityBumpChart({ equityData, standingsData }: EquityBum
                       item.highlight ? 'fill-accent font-bold' : isHovered ? 'fill-white font-semibold' : 'fill-white/75'
                     }`}
                   >
-                    {mode === 'equity' ? `${item.club} (${lastPoint.value.toFixed(1)})` : `${lastPoint.value}. ${item.club}`}
+                    {mode === 'equity' ? `${item.club} (${formatDecimal(lastPoint.value)})` : `${lastPoint.value}. ${item.club}`}
                   </text>
                 )}
               </g>

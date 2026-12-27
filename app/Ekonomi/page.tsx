@@ -5,10 +5,7 @@ import EquityBumpChart from '@/components/EquityBumpChart';
 import { allsvenskanStandings, equityData, leagueEquityHistory } from '@/data/economyData';
 
 function formatMkr(value: number): string {
-  return `${value.toLocaleString('sv-SE', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })} Mkr`;
+  return `${value.toFixed(1).replace('.', ',')} Mkr`;
 }
 
 export default function EkonomiPage() {
