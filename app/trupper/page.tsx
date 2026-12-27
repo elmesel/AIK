@@ -1,0 +1,124 @@
+import Link from 'next/link';
+import { aikMenSquad, aikWomenSquad } from '@/data/squad';
+import { calculateSquadMetrics } from '@/lib/squadMetrics';
+import { SquadTable } from '@/components/SquadTable';
+
+function formatEurMillions(value: number): string {
+  return `${(value / 1_000_000).toLocaleString('sv-SE', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })} M€`;
+}
+
+export default function TrupperPage() {
+  const menMetrics = calculateSquadMetrics(aikMenSquad);
+  const womenMetrics = calculateSquadMetrics(aikWomenSquad);
+
+  const menMarketValueSum = aikMenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
+  const menLoansCount = aikMenSquad.filter((p) => p.status === 'on_loan').length;
+  const womenLoansCount = aikWomenSquad.filter((p) => p.status === 'on_loan').length;
+
+  return (
+    <main className='min-h-screen'>
+      <div className='mx-auto max-w-6xl space-y-8 px-6 py-12 pb-16 sm:py-16'>
+        {/* Sidhuvud */}
+        <header className='flex flex-wrap items-start justify-between gap-4'>
+          <div>
+            <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Trupper</h1>
+            <p className='mt-4 max-w-2xl text-lg text-muted'>
+              Truppstruktur, akademiandel, kontraktslägen och positionsindelade spelarlistor för AIK Fotboll AB.
+            </p>
+          </div>
+          <span className='inline-flex items-center gap-2 rounded-full bg-anthracite px-4 py-1.5 text-xs font-semibold tracking-wide text-white uppercase'>
+            <span className='h-2 w-2 rounded-full bg-accent' />
+            AIK Fotboll AB · Trupper
+          </span>
+        </header>
+
+        {/* KPI-rad */}
+        <section className='grid gap-4 sm:grid-cols-3'>
+          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Herrtruppen</p>
+            <p className='mt-2 text-2xl font-bold text-accent tabular-nums'>{menMetrics.totalPlayers} spelare</p>
+            <p className='mt-1 text-xs text-white/60'>
+              Snittålder {menMetrics.averageAge !== null ? `${menMetrics.averageAge} år` : '–'} · {menMetrics.academySharePct}% akademi
+            </p>
+          </div>
+
+          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Uppsk. truppvärde (herr)</p>
+            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{formatEurMillions(menMarketValueSum)}</p>
+            <p className='mt-1 text-xs text-white/60'>Ej officiellt · {menLoansCount} utlånade</p>
+          </div>
+
+          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Damtruppen</p>
+            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{womenMetrics.totalPlayers} spelare</p>
+            <p className='mt-1 text-xs text-white/60'>{womenLoansCount} utlånad · datum saknas i data</p>
+          </div>
+        </section>
+
+        {/* Herrtruppen */}
+        <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
+          <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
+            <div className='flex flex-wrap items-center gap-3'>
+              <span className='rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'>Herrtruppen</span>
+              <span className='text-sm text-zinc-400'>
+                Återstående snittkontrakt: {menMetrics.avgContractRemainingYears !== null ? `${menMetrics.avgContractRemainingYears} år` : '–'}
+              </span>
+            </div>
+            <span className='text-xs text-zinc-400'>Markerade kontraktsår (2026–2027) förtjänar extra bevakning</span>
+          </div>
+
+          <SquadTable players={aikMenSquad} showFinancials defaultGroupByPosition />
+        </section>
+
+        {/* Damtruppen */}
+        <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
+          <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
+            <div className='flex flex-wrap items-center gap-3'>
+              <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Damtruppen</span>
+              <span className='text-sm text-zinc-400'>{womenMetrics.totalPlayers} spelare i trupplistan</span>
+            </div>
+            <span className='text-xs text-zinc-400'>Födelsedatum, kontrakt och värderingar saknas i nuvarande datakälla</span>
+          </div>
+
+          <SquadTable players={aikWomenSquad} showFinancials={false} defaultGroupByPosition />
+        </section>
+
+        {/* Bryggkort till /transfers och /ekonomi */}
+        <section className='flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:flex-row sm:items-center sm:px-8'>
+          <div>
+            <h2 className='font-display text-lg font-bold text-white'>Se hur truppen kopplar till transfernetto och bokslut</h2>
+            <p className='mt-1 text-sm text-white/70'>
+              Gå vidare till transferhistoriken för verifierade nettobelopp eller till ekonomisidan för eget kapital.
+            </p>
+          </div>
+          <div className='flex flex-wrap gap-3'>
+            <Link
+              href='/transfers'
+              className='inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-anthracite transition hover:bg-accent-dark'
+            >
+              Till transfers →
+            </Link>
+            <Link
+              href='/ekonomi'
+              className='inline-flex shrink-0 items-center justify-center rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10'
+            >
+              Ekonomi
+            </Link>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className='rounded-xl border border-white/10 bg-anthracite p-5 text-xs leading-relaxed text-white/70'>
+          <p className='font-semibold text-accent'>Om truppsiffrorna</p>
+          <p className='mt-1'>
+            Beräknat per {menMetrics.referenceDateIso}. Uppskattade marknadsvärden är externa referensuppgifter (ej bokförda värden). Kontrollera
+            utgående kontrakt per 2026-12-31 mot senaste officiella kommunikation.
+          </p>
+        </footer>
+      </div>
+    </main>
+  );
+}
