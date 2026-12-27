@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '../../data/squad';
 import { annualTransferSummaries, transferRecords, type FeeSourceType } from '../../data/transferHistory';
 import { calculateSquadMetrics } from '../../lib/squadMetrics';
@@ -211,13 +212,27 @@ export default function TransfersPage() {
           )}
         </section>
 
+        {/* Bryggkort tillbaka till /ekonomi */}
+        <section className='flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:flex-row sm:items-center sm:px-8'>
+          <div>
+            <h2 className='font-display text-lg font-bold text-white'>Hur påverkar transfernettot helheten?</h2>
+            <p className='mt-1 text-sm text-white/70'>Jämför transfernettot mot driftresultat, eget kapital och ligapositioner på ekonomisidan.</p>
+          </div>
+          <Link
+            href='/ekonomi'
+            className='inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-anthracite transition hover:bg-accent-dark'
+          >
+            Till ekonomi →
+          </Link>
+        </section>
+
         {/* Metod- & regelnot */}
-        <footer className='rounded-2xl bg-anthracite p-5 text-xs leading-relaxed text-zinc-300'>
-          <p className='font-semibold text-white'>Metod &amp; regelverk</p>
-          <p className='mt-1.5'>
-            Beräknat per {menMetrics.referenceDateIso}. Spelare som saknar datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18
-            år gäller svenska regler om max 3 års kontraktslängd samt FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med
-            EU/EES-undantag från 16 års ålder).
+        <footer className='rounded-xl border border-white/10 bg-anthracite p-5 text-xs leading-relaxed text-white/70'>
+          <p className='font-semibold text-accent'>Metod &amp; regelverk</p>
+          <p className='mt-1'>
+            Beräknat per {menMetrics.referenceDateIso}. Årsserierna avser AIK Fotboll AB (2013–2025 helår; 2026 ackumulerat Q1–Q3). Spelare som saknar
+            datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18 år gäller svenska regler om max 3 års kontraktslängd samt
+            FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med EU/EES-undantag från 16 års ålder).
           </p>
         </footer>
       </div>
