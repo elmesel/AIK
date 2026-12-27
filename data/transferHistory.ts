@@ -8,7 +8,8 @@ export interface AnnualTransferSummary {
   squad: SquadGender;
   salesMsek: number | null; // Player sales (MSEK) per annual report
   purchasesMsek: number | null; // Player purchases / capitalizations (MSEK)
-  netMsek: number | null; // salesMsek - purchasesMsek (or explicit net figure)
+  netMsek: number | null; // Net transfer result (MSEK)
+  status?: 'Helår' | 'Pågående';
   sourceNote: string;
 }
 
@@ -27,25 +28,81 @@ export interface TransferRecord {
 }
 
 /**
- * Annual transfer summary (MSEK).
- * Populate with verified figures from AIK Fotboll AB's annual reports.
+ * Annual transfer summary (MSEK) for AIK Fotboll AB.
+ * 2019-2025 are full-year figures; 2026 is accumulated Q1-Q3 (ongoing year).
  */
 export const annualTransferSummaries: AnnualTransferSummary[] = [
+  {
+    year: 2019,
+    squad: 'Herr',
+    salesMsek: null,
+    purchasesMsek: null,
+    netMsek: 15.3,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2019',
+  },
+  {
+    year: 2020,
+    squad: 'Herr',
+    salesMsek: null,
+    purchasesMsek: null,
+    netMsek: -1.3,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2020',
+  },
+  {
+    year: 2021,
+    squad: 'Herr',
+    salesMsek: null,
+    purchasesMsek: null,
+    netMsek: 26.1,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2021',
+  },
+  {
+    year: 2022,
+    squad: 'Herr',
+    salesMsek: null,
+    purchasesMsek: null,
+    netMsek: 40.7,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2022',
+  },
+  {
+    year: 2023,
+    squad: 'Herr',
+    salesMsek: null,
+    purchasesMsek: null,
+    netMsek: 49.5,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2023',
+  },
   {
     year: 2024,
     squad: 'Herr',
     salesMsek: null,
     purchasesMsek: null,
-    netMsek: null,
-    sourceNote: 'Fill in from AIK Fotboll AB annual report 2024',
+    netMsek: 70.0,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2024',
   },
   {
     year: 2025,
     squad: 'Herr',
     salesMsek: null,
     purchasesMsek: null,
-    netMsek: null,
-    sourceNote: 'Fill in from AIK Fotboll AB annual report 2025',
+    netMsek: 19.5,
+    status: 'Helår',
+    sourceNote: 'AIK Fotboll AB årsredovisning 2025',
+  },
+  {
+    year: 2026,
+    squad: 'Herr',
+    salesMsek: null,
+    purchasesMsek: null,
+    netMsek: 164.8,
+    status: 'Pågående',
+    sourceNote: 'Ackumulerat Q1–Q3 2026 (pågående år)',
   },
 ];
 
