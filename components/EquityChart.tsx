@@ -70,7 +70,7 @@ export default function EquityChart({ data }: EquityChartProps) {
       </div>
 
       <div className='relative w-full overflow-x-clip'>
-        <div className='relative min-w-[640px]'>
+        <div className='relative min-w-160'>
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className='h-auto w-full'

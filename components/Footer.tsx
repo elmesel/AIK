@@ -8,7 +8,7 @@ const explore = [
 export default function Footer() {
   return (
     <footer className='border-t-4 border-accent bg-anthracite text-white'>
-      <div className='mx-auto flex max-w-5xl flex-col gap-10 px-6 py-12 sm:flex-row sm:items-center sm:justify-between'>
+      <div className='mx-auto flex max-w-6xl flex-col gap-10 px-6 py-12 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <p className='text-3xl font-extrabold tracking-tight text-accent'>AIK</p>
           <p className='mt-3 max-w-xs text-sm leading-relaxed text-white/70'>En fansida med nyheter, matcher och historia om AIK.</p>
@@ -29,7 +29,7 @@ export default function Footer() {
       </div>
 
       <div className='border-t border-white/15'>
-        <p className='mx-auto max-w-5xl px-6 py-5 text-xs text-white/60'>© 2026 Inofficiell fansida. Inte kopplad till AIK Fotboll.</p>
+        <p className='mx-auto max-w-6xl px-6 py-5 text-xs text-white/60'>© 2026 Inofficiell fansida. Inte kopplad till AIK Fotboll.</p>
       </div>
     </footer>
   );
