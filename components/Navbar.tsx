@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 const links = [
   { href: '/klubbstruktur', label: 'Klubbstruktur' },
   { href: 'ekonomi', label: 'Ekonomi' },
+  { href: 'transfers', label: 'Transfers' },
   { href: 'aik-i-varlden', label: 'AIK i världen' },
 ];
 
