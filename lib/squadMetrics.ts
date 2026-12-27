@@ -1,4 +1,6 @@
-import type { SquadPlayer } from '@/data/squad';
+import type { SquadPlayer } from '../data/squad';
+
+export const DEFAULT_REFERENCE_DATE_ISO = '2026-12-27';
 
 export interface SquadMetrics {
   totalPlayers: number;
@@ -10,15 +12,20 @@ export interface SquadMetrics {
   contractRemainingSampleSize: number;
   avgYouthSigningTermYears: number | null;
   youthSigningSampleSize: number;
+  referenceDateIso: string;
 }
 
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
 
 export function calculateSquadMetrics(
   players: SquadPlayer[],
-  options: { referenceDate?: Date; includeOnLoan?: boolean; maxYouthSigningAge?: number } = {},
+  options: {
+    referenceDate?: Date;
+    includeOnLoan?: boolean;
+    maxYouthSigningAge?: number;
+  } = {},
 ): SquadMetrics {
-  const { referenceDate = new Date(), includeOnLoan = false, maxYouthSigningAge = 21 } = options;
+  const { referenceDate = new Date(`${DEFAULT_REFERENCE_DATE_ISO}T00:00:00Z`), includeOnLoan = false, maxYouthSigningAge = 21 } = options;
 
   const filtered = includeOnLoan ? players : players.filter((p) => p.status !== 'on_loan');
 
@@ -69,5 +76,6 @@ export function calculateSquadMetrics(
     contractRemainingSampleSize: remainingYears.length,
     avgYouthSigningTermYears: avg(youthTerms),
     youthSigningSampleSize: youthTerms.length,
+    referenceDateIso: referenceDate.toISOString().slice(0, 10),
   };
 }

@@ -103,8 +103,9 @@ export default function TransfersPage() {
       <footer className='rounded-2xl bg-anthracite p-5 text-xs leading-relaxed text-zinc-300'>
         <p className='font-semibold text-white'>Metod &amp; regelverk</p>
         <p className='mt-1.5'>
-          Spelare som saknar datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18 år gäller svenska regler om max 3 års
-          kontraktslängd samt FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med EU/EES-undantag från 16 års ålder).
+          Beräknat per {menMetrics.referenceDateIso}. Spelare som saknar datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18
+          år gäller svenska regler om max 3 års kontraktslängd samt FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med
+          EU/EES-undantag från 16 års ålder).
         </p>
       </footer>
     </main>
