@@ -54,7 +54,7 @@ export default function EquityChart({ data }: EquityChartProps) {
   const activeTopPct = activePoint ? (activePoint.y / height) * 100 : 0;
 
   return (
-    <div className='rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:p-8'>
+    <div className='overflow-visible rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:p-8'>
       <div className='mb-5 flex flex-wrap items-end justify-between gap-3'>
         <div>
           <span className='inline-block rounded-full border border-accent/40 bg-accent/10 px-3 py-0.5 text-[11px] font-semibold tracking-wide text-accent uppercase'>
@@ -69,8 +69,8 @@ export default function EquityChart({ data }: EquityChartProps) {
         <span className='text-xs text-white/60'>Q3 2026 avser per 30 sep</span>
       </div>
 
-      <div className='relative w-full overflow-x-auto'>
-        <div className='relative min-w-160'>
+      <div className='relative w-full overflow-x-clip'>
+        <div className='relative min-w-[640px]'>
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className='h-auto w-full'
@@ -149,44 +149,51 @@ export default function EquityChart({ data }: EquityChartProps) {
           </svg>
 
           {/* Interactive hover / click popup */}
-          {activePoint && (
-            <div
-              role='dialog'
-              aria-label={`Detaljer för ${activePoint.period}`}
-              style={{
-                left: `${activeLeftPct}%`,
-                top: `${activeTopPct}%`,
-                transform: activeLeftPct > 78 ? 'translate(-95%, -115%)' : activeLeftPct < 20 ? 'translate(-5%, -115%)' : 'translate(-50%, -115%)',
-              }}
-              className={`absolute z-10 w-64 rounded-lg border border-accent/50 bg-[#1a1d21]/95 p-3.5 text-xs text-white shadow-xl backdrop-blur-sm ${
-                selectedIdx !== null ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
-            >
-              <div className='flex items-start justify-between gap-2'>
-                <div>
-                  <p className='font-semibold text-accent'>{activePoint.period}</p>
-                  <p className='mt-0.5 text-base font-bold text-white tabular-nums'>{formatMkr(activePoint.equityMkr)}</p>
+          {activePoint &&
+            (() => {
+              const placeBelow = activeTopPct < 52;
+              const clampedLeftPct = Math.min(80, Math.max(20, activeLeftPct));
+              const transform = placeBelow ? 'translate(-50%, 16px)' : 'translate(-50%, calc(-100% - 16px))';
+
+              return (
+                <div
+                  role='dialog'
+                  aria-label={`Detaljer för ${activePoint.period}`}
+                  style={{
+                    left: `${clampedLeftPct}%`,
+                    top: `${activeTopPct}%`,
+                    transform,
+                  }}
+                  className={`absolute z-30 w-64 rounded-lg border border-accent/60 bg-[#1a1d21] p-3.5 text-xs text-white shadow-2xl ${
+                    selectedIdx !== null ? 'pointer-events-auto' : 'pointer-events-none'
+                  }`}
+                >
+                  <div className='flex items-start justify-between gap-2'>
+                    <div>
+                      <p className='font-semibold text-accent'>{activePoint.period}</p>
+                      <p className='mt-0.5 text-base font-bold text-white tabular-nums'>{formatMkr(activePoint.equityMkr)}</p>
+                    </div>
+                    {selectedIdx !== null && (
+                      <button
+                        type='button'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedIdx(null);
+                        }}
+                        className='rounded px-1.5 py-0.5 text-white/70 transition hover:bg-white/10 hover:text-white'
+                        aria-label='Stäng popup'
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+
+                  {activePoint.note && <p className='mt-2 leading-relaxed text-white/85'>{activePoint.note}</p>}
+
+                  {activePoint.source && <p className='mt-2 border-t border-white/10 pt-2 text-[11px] text-white/60'>Källa: {activePoint.source}</p>}
                 </div>
-                {selectedIdx !== null && (
-                  <button
-                    type='button'
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedIdx(null);
-                    }}
-                    className='rounded px-1.5 py-0.5 text-white/60 transition hover:bg-white/10 hover:text-white'
-                    aria-label='Stäng popup'
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-
-              {activePoint.note && <p className='mt-2 leading-relaxed text-white/80'>{activePoint.note}</p>}
-
-              {activePoint.source && <p className='mt-2 border-t border-white/10 pt-2 text-[11px] text-white/55'>Källa: {activePoint.source}</p>}
-            </div>
-          )}
+              );
+            })()}
         </div>
       </div>
     </div>
