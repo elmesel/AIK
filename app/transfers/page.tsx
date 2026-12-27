@@ -22,6 +22,9 @@ export default function TransfersPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
 
+  const latestSummary = annualTransferSummaries[annualTransferSummaries.length - 1] ?? null;
+  const latestNet = latestSummary?.netMsek ?? null;
+
   const sortedTransfers = [...transferRecords].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -40,6 +43,35 @@ export default function TransfersPage() {
             AIK Fotboll AB · Transfers
           </span>
         </header>
+
+        {/* KPI-rad */}
+        <section className='grid gap-4 sm:grid-cols-3'>
+          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Senaste transfernetto</p>
+            <p className={`mt-2 text-2xl font-bold tabular-nums ${latestNet !== null && latestNet >= 0 ? 'text-accent' : 'text-rose-400'}`}>
+              {latestNet !== null ? `${latestNet >= 0 ? '+' : ''}${formatMsek(latestNet)}` : '–'}
+            </p>
+            <p className='mt-1 text-xs text-white/60'>
+              {latestSummary ? `${latestSummary.year}${latestSummary.status === 'Pågående' ? ' (Q1–Q3 pågående)' : ' (helår)'}` : 'Saknar period'}
+            </p>
+          </div>
+
+          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Akademiandel (herr)</p>
+            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{menMetrics.academySharePct}%</p>
+            <p className='mt-1 text-xs text-white/60'>
+              {menMetrics.academyCount} av {menMetrics.totalPlayers} spelare
+            </p>
+          </div>
+
+          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Registrerade affärer</p>
+            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{sortedTransfers.length}</p>
+            <p className='mt-1 text-xs text-white/60'>
+              {sortedTransfers.length === 0 ? 'Inga enskilda affärer inlagda' : 'Verifierade övergångar i listan'}
+            </p>
+          </div>
+        </section>
 
         {/* Herrtruppen */}
         <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
