@@ -15,24 +15,25 @@ function formatEur(value: number | null | undefined): string {
   })} M€`;
 }
 
-function calcAge(birthDate: string | null): number | null {
+function calcAge(birthDate: string | null, referenceDateIso: string): number | null {
   if (!birthDate) return null;
-  const dob = new Date(birthDate);
-  if (Number.isNaN(dob.getTime())) return null;
-  const now = new Date();
-  let age = now.getFullYear() - dob.getFullYear();
-  const m = now.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age -= 1;
+  const [by, bm, bd] = birthDate.split('-').map(Number);
+  const [ry, rm, rd] = referenceDateIso.split('-').map(Number);
+  if (!by || !bm || !bd || !ry || !rm || !rd) return null;
+
+  let age = ry - by;
+  if (rm < bm || (rm === bm && rd < bd)) age -= 1;
   return age;
 }
 
 interface SquadTableProps {
   players: SquadPlayer[];
+  referenceDateIso: string;
   showFinancials?: boolean;
   defaultGroupByPosition?: boolean;
 }
 
-export function SquadTable({ players, showFinancials = true, defaultGroupByPosition = true }: SquadTableProps) {
+export function SquadTable({ players, referenceDateIso, showFinancials = true, defaultGroupByPosition = true }: SquadTableProps) {
   const [selectedPosition, setSelectedPosition] = useState<'Alla' | PositionRole>('Alla');
   const [onlyAcademy, setOnlyAcademy] = useState(false);
   const [groupByPosition, setGroupByPosition] = useState(defaultGroupByPosition);
@@ -119,9 +120,9 @@ export function SquadTable({ players, showFinancials = true, defaultGroupByPosit
 
       {/* Grupperade eller samlade tabeller */}
       {groups.map(({ role, rows }) => (
-        <div key={role ?? 'all'} className='overflow-x-auto rounded-xl border border-white/10 bg-white/3'>
+        <div key={role ?? 'all'} className='overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03]'>
           {role && (
-            <div className='flex items-center justify-between border-b border-white/10 bg-white/4 px-4 py-2.5'>
+            <div className='flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-4 py-2.5'>
               <span className='text-xs font-bold tracking-wide text-white uppercase'>{role}</span>
               <span className='text-xs text-zinc-400'>{rows.length} spelare</span>
             </div>
@@ -140,11 +141,11 @@ export function SquadTable({ players, showFinancials = true, defaultGroupByPosit
             </thead>
             <tbody className='divide-y divide-white/10'>
               {rows.map((p) => {
-                const age = calcAge(p.birthDate);
+                const age = calcAge(p.birthDate, referenceDateIso);
                 const expiringSoon = p.contractUntil?.startsWith('2026') || p.contractUntil?.startsWith('2027');
 
                 return (
-                  <tr key={p.id} className='hover:bg-white/3'>
+                  <tr key={p.id} className='hover:bg-white/[0.03]'>
                     <td className='px-4 py-2.5 font-medium text-white'>
                       <div className='flex flex-wrap items-center gap-2'>
                         <span>{p.name}</span>

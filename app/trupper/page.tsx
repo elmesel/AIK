@@ -14,6 +14,8 @@ export default function TrupperPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
 
+  const referenceDateIso = menMetrics.referenceDateIso ?? womenMetrics.referenceDateIso ?? '2026-12-27';
+
   const menMarketValueSum = aikMenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
   const menLoansCount = aikMenSquad.filter((p) => p.status === 'on_loan').length;
   const womenLoansCount = aikWomenSquad.filter((p) => p.status === 'on_loan').length;
@@ -70,7 +72,7 @@ export default function TrupperPage() {
             <span className='text-xs text-zinc-400'>Markerade kontraktsår (2026–2027) förtjänar extra bevakning</span>
           </div>
 
-          <SquadTable players={aikMenSquad} showFinancials defaultGroupByPosition />
+          <SquadTable players={aikMenSquad} referenceDateIso={referenceDateIso} showFinancials defaultGroupByPosition />
         </section>
 
         {/* Damtruppen */}
@@ -83,7 +85,7 @@ export default function TrupperPage() {
             <span className='text-xs text-zinc-400'>Födelsedatum, kontrakt och värderingar saknas i nuvarande datakälla</span>
           </div>
 
-          <SquadTable players={aikWomenSquad} showFinancials={false} defaultGroupByPosition />
+          <SquadTable players={aikWomenSquad} referenceDateIso={referenceDateIso} showFinancials={false} defaultGroupByPosition />
         </section>
 
         {/* Bryggkort till /transfers och /ekonomi */}
@@ -114,8 +116,8 @@ export default function TrupperPage() {
         <footer className='rounded-xl border border-white/10 bg-anthracite p-5 text-xs leading-relaxed text-white/70'>
           <p className='font-semibold text-accent'>Om truppsiffrorna</p>
           <p className='mt-1'>
-            Beräknat per {menMetrics.referenceDateIso}. Uppskattade marknadsvärden är externa referensuppgifter (ej bokförda värden). Kontrollera
-            utgående kontrakt per 2026-12-31 mot senaste officiella kommunikation.
+            Beräknat per {referenceDateIso}. Uppskattade marknadsvärden är externa referensuppgifter (ej bokförda värden). Kontrollera utgående
+            kontrakt mot senaste officiella kommunikation.
           </p>
         </footer>
       </div>
