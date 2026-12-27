@@ -110,75 +110,112 @@ export const equityData: EquityEntry[] = [
 
 export interface TransferVsOperationsEntry {
   period: string;
-  transferNetMkr: number;
   operatingResultMkr: number;
+  transferNetMkr?: number | null;
+  isCumulative?: boolean;
   note?: string;
   source?: string;
 }
 
-// Placeholder/indicative figures — replace with exact report numbers as needed
+// Operating result series (2013–2026) paired with netMsek from data/transferHistory.ts.
 export const transferVsOperationsData: TransferVsOperationsEntry[] = [
   {
+    period: '2013',
+    operatingResultMkr: -15.3,
+    transferNetMkr: -2.3,
+    note: 'Totalt rörelseresultat; nettoeffekt efter avskrivningar och värvningar.',
+    source: 'Bokslutskommuniké 2013 / AIK Fotboll AB presentation',
+  },
+  {
+    period: '2014',
+    operatingResultMkr: -8.4,
+    transferNetMkr: 29.5,
+    note: 'Exkl. jämförelsestörande poster (-7,8 MSEK). Bl.a. Quaison och Moro.',
+    source: 'Bokslutskommuniké 2014',
+  },
+  {
+    period: '2015',
+    operatingResultMkr: -4.1,
+    transferNetMkr: 19.4,
+    note: 'Exkl. jämförelsestörande poster (-16,0 MSEK). Bl.a. Milošević och Bahoui.',
+    source: 'Bokslutskommuniké 2015',
+  },
+  {
+    period: '2016',
+    operatingResultMkr: -6.3,
+    transferNetMkr: 5.6,
+    note: 'Exkl. jämförelsestörande poster (-5,4 MSEK). Före Isak-affären.',
+    source: 'Bokslutskommuniké 2016',
+  },
+  {
+    period: '2017',
+    operatingResultMkr: -20.2,
+    transferNetMkr: 78.6,
+    note: 'Inkl. sign-on (7,4 MSEK) och engångsposter (-0,1 MSEK). Rekordår för Isak.',
+    source: 'Bokslutskommuniké 2018 (jämförelsetal)',
+  },
+  {
     period: '2018',
-    transferNetMkr: 24.5,
-    operatingResultMkr: -12.0,
-    note: 'SM-guld och Europaspel, starkt transfernetto balanserade driften.',
+    operatingResultMkr: -14.3,
+    transferNetMkr: -6.1,
+    note: 'SM-guldår; belastat av 13,9 MSEK i sign-on-kostnader.',
     source: 'Bokslutskommuniké 2018',
   },
   {
     period: '2019',
-    transferNetMkr: 15.2,
-    operatingResultMkr: -18.4,
-    note: 'Lägre transfernetto än 2018, driften fortsatt minus.',
-    source: 'Bokslutskommuniké 2019',
+    operatingResultMkr: -19.0,
+    transferNetMkr: 15.3,
+    note: 'Trots starka intäkter från Europakval och publik. Bl.a. Olsson och Sundgren.',
+    source: 'Bokslutskommuniké 2019 / 2020',
   },
   {
     period: '2020',
-    transferNetMkr: 11.8,
-    operatingResultMkr: -22.5,
-    note: 'Pandemiår med kraftigt minskade match- och publikintäkter.',
+    operatingResultMkr: -16.1,
+    transferNetMkr: -1.3,
+    note: 'Pandemiår utan publikintäkter, men med statliga stöd.',
     source: 'Bokslutskommuniké 2020',
   },
   {
     period: '2021',
-    transferNetMkr: 8.4,
-    operatingResultMkr: -19.2,
-    note: 'Återhämtning under året, begränsat transfernetto.',
+    operatingResultMkr: -5.7,
+    transferNetMkr: 26.1,
+    note: 'Starkt år publikt och sportsligt (stora silvret). Bl.a. Abraham och Kahl.',
     source: 'Bokslutskommuniké 2021',
   },
   {
     period: '2022',
-    transferNetMkr: 64.1,
-    operatingResultMkr: -28.6,
-    note: 'Vidareförsäljningsklausul på Isak lyfte transfernettot kraftigt.',
-    source: 'Bokslutskommuniké 2022',
+    operatingResultMkr: -24.0,
+    transferNetMkr: 40.7,
+    note: 'Tunga personalkostnader och Europakval; vidareförsäljningsklausul på Isak.',
+    source: 'Bokslutskommuniké 2023 (jämförelsetal)',
   },
   {
     period: '2023',
-    transferNetMkr: 22.0,
-    operatingResultMkr: -36.5,
-    note: 'Högt transfernetto men tungt driftsunderskott drog ned utfallet.',
+    operatingResultMkr: -77.3,
+    transferNetMkr: 49.5,
+    note: 'Rekordunderskott efter dyr truppsatsning och uteblivet Europaspel.',
     source: 'Bokslutskommuniké 2023',
   },
   {
     period: '2024',
+    operatingResultMkr: -76.8,
     transferNetMkr: 70.0,
-    operatingResultMkr: -74.2,
-    note: 'Starkt transfernetto vägde nästan upp driften.',
+    note: 'Fortsatt höga trupp- och personalkostnader. Bl.a. Kusi-Asare och Modesto.',
     source: 'Bokslutskommuniké 2024',
   },
   {
     period: '2025',
-    transferNetMkr: 14.0,
-    operatingResultMkr: -36.3,
-    note: 'Lägre transfernetto och fortsatt pressad kärnverksamhet.',
+    operatingResultMkr: -45.9,
+    transferNetMkr: 19.5,
+    note: 'Tydlig förbättring via kostnadsbesparingar och Europakval.',
     source: 'Bokslutskommuniké 2025',
   },
   {
-    period: 'Q3 2026',
-    transferNetMkr: 95.0,
-    operatingResultMkr: 3.6,
-    note: 'Stora försäljningar under 2026 (per 30 sep).',
+    period: '2026',
+    operatingResultMkr: -56.2,
+    transferNetMkr: 164.8,
+    isCumulative: true,
+    note: 'Ackumulerat Q1–Q3 2026 (pågående räkenskapsår).',
     source: 'Delårsrapport Q3 2026',
   },
 ];
