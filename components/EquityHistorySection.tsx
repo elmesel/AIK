@@ -22,31 +22,36 @@ export default function EquityHistorySection({ data }: EquityHistorySectionProps
   const visibleRows = showAll ? sortedDesc : sortedDesc.slice(0, INITIAL_VISIBLE);
 
   return (
-    <section className='overflow-hidden rounded-xl border border-line bg-surface shadow-sm'>
-      <div className='flex items-center justify-between border-b border-line px-6 py-4'>
-        <h2 className='font-display text-lg font-bold text-ink'>Periodisk historik</h2>
-        <span className='text-xs text-muted'>
+    <section className='overflow-hidden rounded-xl border border-white/10 bg-anthracite text-white shadow-sm'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-6 py-4 sm:px-8'>
+        <div>
+          <span className='inline-block rounded-full border border-accent/40 bg-accent/10 px-3 py-0.5 text-[11px] font-semibold tracking-wide text-accent uppercase'>
+            Historik
+          </span>
+          <h2 className='mt-2 font-display text-xl font-bold text-white'>Periodisk historik</h2>
+        </div>
+        <span className='text-xs text-white/65 tabular-nums'>
           Visar {visibleRows.length} av {sortedDesc.length} perioder
         </span>
       </div>
 
       <div className='overflow-x-auto'>
         <table className='w-full text-left text-sm'>
-          <thead className='border-b border-line bg-paper/70 text-[11px] font-semibold tracking-wider text-muted uppercase'>
+          <thead className='border-b border-white/10 bg-white/4 text-[11px] font-semibold tracking-wider text-white/65 uppercase'>
             <tr>
-              <th className='px-6 py-3.5'>Period</th>
+              <th className='px-6 py-3.5 sm:px-8'>Period</th>
               <th className='px-6 py-3.5'>Eget kapital</th>
               <th className='px-6 py-3.5'>Förändring &amp; Drivkrafter</th>
-              <th className='px-6 py-3.5'>Källa</th>
+              <th className='px-6 py-3.5 sm:px-8'>Källa</th>
             </tr>
           </thead>
-          <tbody className='divide-y divide-line/80'>
+          <tbody className='divide-y divide-white/10'>
             {visibleRows.map((row) => (
-              <tr key={row.period} className='transition-colors hover:bg-paper/50'>
-                <td className='whitespace-nowrap px-6 py-4 font-semibold text-ink'>{row.period}</td>
-                <td className='whitespace-nowrap px-6 py-4 font-medium tabular-nums text-ink'>{formatMkr(row.equityMkr)}</td>
-                <td className='px-6 py-4 text-muted'>{row.note ?? '—'}</td>
-                <td className='whitespace-nowrap px-6 py-4 text-xs text-muted'>{row.source ?? '—'}</td>
+              <tr key={row.period} className='transition-colors hover:bg-white/4'>
+                <td className='whitespace-nowrap px-6 py-4 font-semibold text-accent sm:px-8'>{row.period}</td>
+                <td className='whitespace-nowrap px-6 py-4 font-medium text-white tabular-nums'>{formatMkr(row.equityMkr)}</td>
+                <td className='px-6 py-4 text-white/80'>{row.note ?? '—'}</td>
+                <td className='whitespace-nowrap px-6 py-4 text-xs text-white/60 sm:px-8'>{row.source ?? '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -54,11 +59,11 @@ export default function EquityHistorySection({ data }: EquityHistorySectionProps
       </div>
 
       {sortedDesc.length > INITIAL_VISIBLE && (
-        <div className='border-t border-line bg-surface px-6 py-4'>
+        <div className='border-t border-white/10 bg-white/2 px-6 py-4 sm:px-8'>
           <button
             type='button'
             onClick={() => setShowAll((prev) => !prev)}
-            className='w-full rounded-lg border border-line bg-paper/60 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-paper'
+            className='w-full rounded-lg border border-white/15 bg-white/6 py-2.5 text-xs font-semibold text-white transition-colors hover:border-accent/50 hover:bg-accent hover:text-anthracite'
           >
             {showAll ? `Visa färre (${INITIAL_VISIBLE} senaste)` : `Visa alla (${sortedDesc.length} år)`}
           </button>

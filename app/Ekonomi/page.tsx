@@ -28,7 +28,7 @@ export default function EkonomiPage() {
             </p>
           </div>
           <span className='inline-flex items-center gap-2 rounded-full bg-anthracite px-4 py-1.5 text-xs font-semibold tracking-wide text-white uppercase'>
-            <span className='h-2 w-2 rounded-full bg-[#ffdf00]' />
+            <span className='h-2 w-2 rounded-full bg-accent' />
             AIK Fotboll AB · Ekonomi
           </span>
         </div>
@@ -36,24 +36,28 @@ export default function EkonomiPage() {
         {/* KPI summary row */}
         {latest && (
           <section className='grid gap-4 sm:grid-cols-3'>
-            <div className='rounded-lg border border-line bg-surface p-5 shadow-sm'>
-              <p className='text-xs font-semibold tracking-wide text-muted uppercase'>Senaste egna kapital</p>
-              <p className='mt-2 text-2xl font-bold text-ink'>{formatMkr(latest.equityMkr)}</p>
-              <p className='mt-1 text-xs text-muted'>Period: {latest.period}</p>
+            <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+              <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Senaste egna kapital</p>
+              <p className='mt-2 text-2xl font-bold text-accent tabular-nums'>{formatMkr(latest.equityMkr)}</p>
+              <p className='mt-1 text-xs text-white/60'>Period: {latest.period}</p>
             </div>
 
-            <div className='rounded-lg border border-line bg-surface p-5 shadow-sm'>
-              <p className='text-xs font-semibold tracking-wide text-muted uppercase'>Förändring mot föregående</p>
-              <p className={`mt-2 text-2xl font-bold ${changeFromPrev !== null && changeFromPrev >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+            <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+              <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Förändring mot föregående</p>
+              <p
+                className={`mt-2 text-2xl font-bold tabular-nums ${
+                  changeFromPrev !== null && changeFromPrev >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                }`}
+              >
                 {changeFromPrev !== null ? `${changeFromPrev >= 0 ? '+' : ''}${formatMkr(changeFromPrev)}` : '–'}
               </p>
-              <p className='mt-1 text-xs text-muted'>{previous ? `Jämfört med ${previous.period}` : 'Saknar jämförelsetal'}</p>
+              <p className='mt-1 text-xs text-white/60'>{previous ? `Jämfört med ${previous.period}` : 'Saknar jämförelsetal'}</p>
             </div>
 
-            <div className='rounded-lg border border-line bg-surface p-5 shadow-sm'>
-              <p className='text-xs font-semibold tracking-wide text-muted uppercase'>Högsta notering</p>
-              <p className='mt-2 text-2xl font-bold text-ink'>{peak ? formatMkr(peak.equityMkr) : '–'}</p>
-              <p className='mt-1 text-xs text-muted'>{peak ? `Period: ${peak.period}` : '–'}</p>
+            <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
+              <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Högsta notering</p>
+              <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{peak ? formatMkr(peak.equityMkr) : '–'}</p>
+              <p className='mt-1 text-xs text-white/60'>{peak ? `Period: ${peak.period}` : '–'}</p>
             </div>
           </section>
         )}
@@ -67,14 +71,16 @@ export default function EkonomiPage() {
         <EquityHistorySection data={equityData} />
 
         {/* Bridge card linking to /transfers */}
-        <section className='flex flex-col justify-between gap-4 rounded-lg border border-line bg-surface p-6 shadow-sm sm:flex-row sm:items-center'>
+        <section className='flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:flex-row sm:items-center sm:px-8'>
           <div>
-            <h2 className='text-base font-bold text-ink'>Hur har spelarhandeln påverkat siffrorna?</h2>
-            <p className='mt-1 text-sm text-muted'>Se AIK Fotboll AB:s årliga transfernetto (2013–2026) och kontraktsstruktur på transfers-sidan.</p>
+            <h2 className='font-display text-lg font-bold text-white'>Hur har spelarhandeln påverkat siffrorna?</h2>
+            <p className='mt-1 text-sm text-white/70'>
+              Se AIK Fotboll AB:s årliga transfernetto (2013–2026) och kontraktsstruktur på transfers-sidan.
+            </p>
           </div>
           <Link
             href='/transfers'
-            className='inline-flex shrink-0 items-center justify-center rounded-full bg-anthracite px-5 py-2.5 text-sm font-semibold text-[#ffdf00] transition hover:opacity-90'
+            className='inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-anthracite transition hover:bg-accent-dark'
           >
             Visa transfernetto →
           </Link>
@@ -86,8 +92,8 @@ export default function EkonomiPage() {
         </section>
 
         {/* Footer note */}
-        <footer className='rounded-lg border border-line bg-paper p-4 text-xs leading-relaxed text-muted'>
-          <p className='font-semibold text-ink'>Om siffrorna</p>
+        <footer className='rounded-xl border border-white/10 bg-anthracite p-5 text-xs leading-relaxed text-white/70'>
+          <p className='font-semibold text-accent'>Om siffrorna</p>
           <p className='mt-1'>
             Uppgifterna avser AIK Fotboll AB:s egna kapital i miljoner kronor (Mkr). Baserat på officiella bokslutskommunikéer och delårsrapporter. Q3
             2026 avser ställningen per 30 sep 2026.
