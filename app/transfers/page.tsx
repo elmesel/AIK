@@ -1,6 +1,7 @@
 import { aikMenSquad, aikWomenSquad } from '../../data/squad';
 import { annualTransferSummaries, transferRecords, type FeeSourceType } from '../../data/transferHistory';
 import { calculateSquadMetrics } from '../../lib/squadMetrics';
+import { TransferHistorySection } from '../../components/TransferHistorySection';
 
 const SOURCE_LABELS: Record<FeeSourceType, string> = {
   official_report: 'Årsredovisning',
@@ -21,17 +22,7 @@ export default function TransfersPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
 
-  const sortedSummaries = [...annualTransferSummaries].sort((a, b) => b.year - a.year);
   const sortedTransfers = [...transferRecords].sort((a, b) => b.date.localeCompare(a.date));
-
-  // Grafdata sorterat äldst -> nyast (2019–2026)
-  const chartData = [...annualTransferSummaries].filter((r) => r.netMsek !== null).sort((a, b) => a.year - b.year);
-
-  const maxPositive = Math.max(1, ...chartData.map((d) => (d.netMsek && d.netMsek > 0 ? d.netMsek : 0)));
-  const maxNegative = Math.max(1, ...chartData.map((d) => (d.netMsek && d.netMsek < 0 ? Math.abs(d.netMsek) : 0)));
-
-  const POS_HEIGHT = 160;
-  const NEG_HEIGHT = 40;
 
   return (
     <main className='mx-auto max-w-6xl space-y-8 px-4 py-8'>
@@ -127,121 +118,8 @@ export default function TransfersPage() {
         </div>
       </section>
 
-      {/* Transfernetto per år (Graf + Tabell) */}
-      <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
-        <div className='mb-5 flex flex-wrap items-center gap-3'>
-          <span className='rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'>Transfernetto per år</span>
-          <span className='text-sm text-zinc-400'>Källa: AIK Fotboll AB:s årsredovisningar</span>
-        </div>
-
-        {/* Stapeldiagram */}
-        {chartData.length > 0 && (
-          <div className='mb-8 rounded-xl border border-white/10 bg-white/5 p-5'>
-            <div className='grid grid-cols-4 gap-3 sm:grid-cols-8'>
-              {chartData.map((row) => {
-                const value = row.netMsek ?? 0;
-                const isPositive = value >= 0;
-                const isOngoing = row.status === 'Pågående';
-
-                const posBarPx = isPositive ? Math.max(4, Math.round((value / maxPositive) * POS_HEIGHT)) : 0;
-                const negBarPx = !isPositive ? Math.max(4, Math.round((Math.abs(value) / maxNegative) * NEG_HEIGHT)) : 0;
-
-                return (
-                  <div key={row.year} className='flex flex-col items-center'>
-                    {/* Positiv yta */}
-                    <div className='flex w-full flex-col items-center justify-end' style={{ height: `${POS_HEIGHT + 24}px` }}>
-                      {isPositive && (
-                        <>
-                          <span className='mb-1 text-[11px] font-semibold text-zinc-200'>
-                            {value.toLocaleString('sv-SE', {
-                              maximumFractionDigits: 1,
-                            })}
-                          </span>
-                          <div
-                            className={
-                              isOngoing
-                                ? 'w-full max-w-11 rounded-t-md border-2 border-dashed border-[#ffdf00] bg-[#ffdf00]/40'
-                                : 'w-full max-w-11 rounded-t-md bg-[#ffdf00]'
-                            }
-                            style={{ height: `${posBarPx}px` }}
-                            title={`${row.year}: ${value} MSEK`}
-                          />
-                        </>
-                      )}
-                    </div>
-
-                    {/* Noll-linje */}
-                    <div className='h-[1px] w-full bg-white/25' />
-
-                    {/* Negativ yta */}
-                    <div className='flex w-full flex-col items-center justify-start' style={{ height: `${NEG_HEIGHT + 24}px` }}>
-                      {!isPositive && (
-                        <>
-                          <div
-                            className='w-full max-w-[44px] rounded-b-md bg-rose-400/80'
-                            style={{ height: `${negBarPx}px` }}
-                            title={`${row.year}: ${value} MSEK`}
-                          />
-                          <span className='mt-1 text-[11px] font-semibold text-rose-300'>
-                            {value.toLocaleString('sv-SE', {
-                              maximumFractionDigits: 1,
-                            })}
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Årtal */}
-                    <span className='mt-2 text-xs font-medium text-zinc-300'>
-                      {row.year}
-                      {isOngoing ? '*' : ''}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <p className='mt-4 text-[11px] text-zinc-400'>* Pågående år (ackumulerat Q1–Q3). Alla belopp i MSEK.</p>
-          </div>
-        )}
-
-        {/* Tabell */}
-        <div className='overflow-x-auto'>
-          <table className='w-full text-left text-sm'>
-            <thead className='border-b border-white/10 text-xs uppercase text-zinc-400'>
-              <tr>
-                <th className='py-3 pr-4 font-medium'>År</th>
-                <th className='py-3 pr-4 font-medium'>Status</th>
-                <th className='py-3 pr-4 font-medium'>Försäljningar</th>
-                <th className='py-3 pr-4 font-medium'>Köp / aktiveringar</th>
-                <th className='py-3 pr-4 font-medium'>Netto</th>
-                <th className='py-3 font-medium'>Källa</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-white/10'>
-              {sortedSummaries.map((row) => (
-                <tr key={`${row.year}-${row.squad}`}>
-                  <td className='py-3 pr-4 font-semibold text-white'>
-                    {row.year}
-                    {row.status === 'Pågående' ? '*' : ''}
-                  </td>
-                  <td className='py-3 pr-4 text-zinc-300'>{row.status ?? 'Helår'}</td>
-                  <td className='py-3 pr-4 text-zinc-200'>{formatMsek(row.salesMsek)}</td>
-                  <td className='py-3 pr-4 text-zinc-200'>{formatMsek(row.purchasesMsek)}</td>
-                  <td
-                    className={
-                      row.netMsek !== null && row.netMsek < 0 ? 'py-3 pr-4 font-semibold text-rose-300' : 'py-3 pr-4 font-semibold text-[#ffdf00]'
-                    }
-                  >
-                    {formatMsek(row.netMsek)}
-                  </td>
-                  <td className='py-3 text-xs text-zinc-400'>{row.sourceNote}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {/* Transfernetto per år (Graf + Tabell med Visa alla) */}
+      <TransferHistorySection summaries={annualTransferSummaries} />
 
       {/* Enskilda övergångar */}
       <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>

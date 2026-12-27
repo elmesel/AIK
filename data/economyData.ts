@@ -1,17 +1,111 @@
 export interface EquityEntry {
   period: string;
   equityMkr: number;
+  exactKsek?: number;
   note?: string;
+  source?: string;
 }
 
-// AIK Fotboll AB (publ), group equity in Mkr
+// AIK Fotboll AB (publ), group equity in Mkr (2013 - Q3 2026)
 export const equityData: EquityEntry[] = [
-  { period: '2021', equityMkr: 73.4, note: 'Bokslut 31 dec 2021' },
-  { period: '2022', equityMkr: 86.2, note: 'Bokslut 31 dec 2022' },
-  { period: '2023', equityMkr: 65.2, note: 'Bokslut 31 dec 2023' },
-  { period: '2024', equityMkr: 61.0, note: 'Bokslut 31 dec 2024' },
-  { period: '2025', equityMkr: 38.7, note: 'Bokslut 31 dec 2025' },
-  { period: 'Q3 2026', equityMkr: 137.3, note: 'Delårsrapport 30 sep 2026' },
+  {
+    period: '2013',
+    equityMkr: 17.2,
+    exactKsek: 17174,
+    note: 'Låg kapitalbas innan de större försäljningscyklerna startade',
+    source: 'Delårsrapport Q3 2015',
+  },
+  {
+    period: '2014',
+    equityMkr: 31.2,
+    exactKsek: 31176,
+    note: 'Kraftig förstärkning efter försäljningarna av Quaison och Moro',
+    source: 'Delårsrapport Q3 2015',
+  },
+  {
+    period: '2015',
+    equityMkr: 29.6,
+    exactKsek: 29581,
+    note: 'Stabil nivå efter spelarförsäljningar (Milošević, Bahoui)',
+    source: 'Delårsrapport Q2 2016',
+  },
+  {
+    period: '2016',
+    equityMkr: 34.2,
+    exactKsek: 34155,
+    note: 'Mindre resultatförbättring före Isak-affären',
+    source: 'Delårsrapport Q2 2017',
+  },
+  {
+    period: '2017',
+    equityMkr: 80.0,
+    exactKsek: 80040,
+    note: 'Stort lyft drivet av rekordförsäljningen av Alexander Isak',
+    source: 'AIK Fotboll presentation 2018',
+  },
+  {
+    period: '2018',
+    equityMkr: 63.1,
+    exactKsek: 63109,
+    note: 'Minskning till följd av satsningen inför SM-guldet',
+    source: 'Bokslutskommuniké 2019',
+  },
+  {
+    period: '2019',
+    equityMkr: 63.5,
+    exactKsek: 63500,
+    note: 'Oförändrad nivå (Europa-intäkter och transfers täckte driften)',
+    source: 'Bokslutskommuniké 2019',
+  },
+  {
+    period: '2020',
+    equityMkr: 45.9,
+    exactKsek: 45872,
+    note: 'Kraftigt tapp under pandemiåret utan publikintäkter',
+    source: 'Bokslutskommuniké 2020',
+  },
+  {
+    period: '2021',
+    equityMkr: 73.4,
+    exactKsek: 73432,
+    note: 'Återhämtning genom spelarförsäljningar (Abraham, Kahl)',
+    source: 'Bokslutskommuniké 2022',
+  },
+  {
+    period: '2022',
+    equityMkr: 86.2,
+    exactKsek: 86185,
+    note: 'Högsta nivån före 2026, bl.a. via vidareförsäljningsklausul på Isak',
+    source: 'Bokslutskommuniké 2022',
+  },
+  {
+    period: '2023',
+    equityMkr: 65.2,
+    exactKsek: 65173,
+    note: 'Tapp trots högt transfernetto på grund av tungt driftsunderskott',
+    source: 'Bokslutskommuniké 2023',
+  },
+  {
+    period: '2024',
+    equityMkr: 61.0,
+    exactKsek: 60964,
+    note: 'Lätt minskning (70 MSEK i transfernetto vägde nästan upp driften)',
+    source: 'Bokslutskommuniké 2024',
+  },
+  {
+    period: '2025',
+    equityMkr: 38.7,
+    exactKsek: 38668,
+    note: 'Nedgång under det uppsatta finansiella målet (50 MSEK)',
+    source: 'Bokslutskommuniké 2025',
+  },
+  {
+    period: 'Q3 2026',
+    equityMkr: 137.3,
+    exactKsek: 137317,
+    note: 'Per 30 sep 2026 – rekordnivå som överträffar det nya målet (100 MSEK)',
+    source: 'Delårsrapport Q3 2026',
+  },
 ];
 
 export interface ClubStandingPoint {
