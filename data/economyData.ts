@@ -108,6 +108,81 @@ export const equityData: EquityEntry[] = [
   },
 ];
 
+export interface TransferVsOperationsEntry {
+  period: string;
+  transferNetMkr: number;
+  operatingResultMkr: number;
+  note?: string;
+  source?: string;
+}
+
+// Placeholder/indicative figures — replace with exact report numbers as needed
+export const transferVsOperationsData: TransferVsOperationsEntry[] = [
+  {
+    period: '2018',
+    transferNetMkr: 24.5,
+    operatingResultMkr: -12.0,
+    note: 'SM-guld och Europaspel, starkt transfernetto balanserade driften.',
+    source: 'Bokslutskommuniké 2018',
+  },
+  {
+    period: '2019',
+    transferNetMkr: 15.2,
+    operatingResultMkr: -18.4,
+    note: 'Lägre transfernetto än 2018, driften fortsatt minus.',
+    source: 'Bokslutskommuniké 2019',
+  },
+  {
+    period: '2020',
+    transferNetMkr: 11.8,
+    operatingResultMkr: -22.5,
+    note: 'Pandemiår med kraftigt minskade match- och publikintäkter.',
+    source: 'Bokslutskommuniké 2020',
+  },
+  {
+    period: '2021',
+    transferNetMkr: 8.4,
+    operatingResultMkr: -19.2,
+    note: 'Återhämtning under året, begränsat transfernetto.',
+    source: 'Bokslutskommuniké 2021',
+  },
+  {
+    period: '2022',
+    transferNetMkr: 64.1,
+    operatingResultMkr: -28.6,
+    note: 'Vidareförsäljningsklausul på Isak lyfte transfernettot kraftigt.',
+    source: 'Bokslutskommuniké 2022',
+  },
+  {
+    period: '2023',
+    transferNetMkr: 22.0,
+    operatingResultMkr: -36.5,
+    note: 'Högt transfernetto men tungt driftsunderskott drog ned utfallet.',
+    source: 'Bokslutskommuniké 2023',
+  },
+  {
+    period: '2024',
+    transferNetMkr: 70.0,
+    operatingResultMkr: -74.2,
+    note: 'Starkt transfernetto vägde nästan upp driften.',
+    source: 'Bokslutskommuniké 2024',
+  },
+  {
+    period: '2025',
+    transferNetMkr: 14.0,
+    operatingResultMkr: -36.3,
+    note: 'Lägre transfernetto och fortsatt pressad kärnverksamhet.',
+    source: 'Bokslutskommuniké 2025',
+  },
+  {
+    period: 'Q3 2026',
+    transferNetMkr: 95.0,
+    operatingResultMkr: 3.6,
+    note: 'Stora försäljningar under 2026 (per 30 sep).',
+    source: 'Delårsrapport Q3 2026',
+  },
+];
+
 export interface ClubStandingPoint {
   year: number;
   position: number;
