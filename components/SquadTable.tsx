@@ -120,9 +120,9 @@ export function SquadTable({ players, referenceDateIso, showFinancials = true, d
 
       {/* Grupperade eller samlade tabeller */}
       {groups.map(({ role, rows }) => (
-        <div key={role ?? 'all'} className='overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03]'>
+        <div key={role ?? 'all'} className='overflow-x-auto rounded-xl border border-white/10 bg-white/3'>
           {role && (
-            <div className='flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-4 py-2.5'>
+            <div className='flex items-center justify-between border-b border-white/10 bg-white/4 px-4 py-2.5'>
               <span className='text-xs font-bold tracking-wide text-white uppercase'>{role}</span>
               <span className='text-xs text-zinc-400'>{rows.length} spelare</span>
             </div>
@@ -145,7 +145,7 @@ export function SquadTable({ players, referenceDateIso, showFinancials = true, d
                 const expiringSoon = p.contractUntil?.startsWith('2026') || p.contractUntil?.startsWith('2027');
 
                 return (
-                  <tr key={p.id} className='hover:bg-white/[0.03]'>
+                  <tr key={p.id} className='hover:bg-white/3'>
                     <td className='px-4 py-2.5 font-medium text-white'>
                       <div className='flex flex-wrap items-center gap-2'>
                         <span>{p.name}</span>

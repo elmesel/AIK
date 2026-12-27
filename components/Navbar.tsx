@@ -1,17 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 // Menu choices
 const links = [
   { href: '/klubbstruktur', label: 'Klubbstruktur' },
-  { href: 'ekonomi', label: 'Ekonomi' },
-  { href: 'transfers', label: 'Transfers' },
-  { href: 'aik-i-varlden', label: 'AIK i världen' },
+  { href: '/ekonomi', label: 'Ekonomi' },
+  { href: '/transfers', label: 'Transfers' },
+  { href: '/trupper', label: 'Trupper' },
+  { href: '/aik-i-varlden', label: 'AIK i världen' },
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   // Close the mobile menu with escape key
@@ -30,18 +33,24 @@ export default function Navbar() {
           <span className='bg-accent px-2 py-0.5 text-2xl font-extrabold tracking-tight text-ink'>AIK</span>
         </Link>
 
-        {/* Desktop*/}
+        {/* Desktop */}
         <ul className='hidden items-center gap-8 text-sm font-semibold md:flex'>
-          {links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className='underline decoration-transparent decoration-4 underline-offset-8 transition-colors hover:decoration-accent'
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+          {links.map((link) => {
+            const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`underline decoration-4 underline-offset-8 transition-colors ${
+                    isActive ? 'text-accent decoration-accent' : 'decoration-transparent hover:decoration-accent'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         {/* Mobile burger menu */}
@@ -63,13 +72,21 @@ export default function Navbar() {
 
       {open && (
         <ul id='mobilmeny' className='border-t border-white/15 px-6 pb-4 md:hidden'>
-          {links.map((link) => (
-            <li key={link.href} className='border-b border-white/15 last:border-b-0'>
-              <a href={link.href} onClick={() => setOpen(false)} className='block py-4 text-lg font-semibold hover:text-accent'>
-                {link.label}
-              </a>
-            </li>
-          ))}
+          {links.map((link) => {
+            const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <li key={link.href} className='border-b border-white/15 last:border-b-0'>
+                <Link
+                  href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`block py-4 text-lg font-semibold ${isActive ? 'text-accent' : 'hover:text-accent'}`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </header>
