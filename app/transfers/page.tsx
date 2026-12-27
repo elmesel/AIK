@@ -1,9 +1,28 @@
 import { aikMenSquad, aikWomenSquad } from '../../data/squad';
+import { annualTransferSummaries, transferRecords, type FeeSourceType } from '../../data/transferHistory';
 import { calculateSquadMetrics } from '../../lib/squadMetrics';
+
+const SOURCE_LABELS: Record<FeeSourceType, string> = {
+  official_report: 'Årsredovisning',
+  press_release: 'Pressmeddelande',
+  estimate: 'Uppskattning',
+  undisclosed: 'Ej officiell',
+};
+
+function formatMsek(value: number | null): string {
+  if (value === null) return '–';
+  return `${value.toLocaleString('sv-SE', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })} MSEK`;
+}
 
 export default function TransfersPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
+
+  const sortedSummaries = [...annualTransferSummaries].sort((a, b) => b.year - a.year);
+  const sortedTransfers = [...transferRecords].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <main className='mx-auto max-w-6xl space-y-8 px-4 py-8'>
@@ -13,7 +32,7 @@ export default function TransfersPage() {
         <p className='text-sm text-zinc-600'>Officiell truppsammansättning, kontraktsstruktur och verifierade transferuppgifter.</p>
       </header>
 
-      {/* Herrtruppen – mörk sektion som matchar tidslinjen */}
+      {/* Herrtruppen */}
       <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
         <div className='mb-5 flex flex-wrap items-center gap-3'>
           <span className='rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'>Herrtruppen</span>
@@ -55,7 +74,7 @@ export default function TransfersPage() {
         </div>
       </section>
 
-      {/* Damtruppen – samma mörka sektion */}
+      {/* Damtruppen */}
       <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
         <div className='mb-5 flex flex-wrap items-center gap-3'>
           <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Damtruppen</span>
@@ -97,6 +116,90 @@ export default function TransfersPage() {
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Årlig transfersummering */}
+      <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
+        <div className='mb-5 flex flex-wrap items-center gap-3'>
+          <span className='rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'>Transfernetto per år</span>
+          <span className='text-sm text-zinc-400'>Källa: AIK Fotboll AB:s årsredovisningar</span>
+        </div>
+
+        <div className='overflow-x-auto'>
+          <table className='w-full text-left text-sm'>
+            <thead className='border-b border-white/10 text-xs uppercase text-zinc-400'>
+              <tr>
+                <th className='py-3 pr-4 font-medium'>År</th>
+                <th className='py-3 pr-4 font-medium'>Trupp</th>
+                <th className='py-3 pr-4 font-medium'>Försäljningar</th>
+                <th className='py-3 pr-4 font-medium'>Köp / aktiveringar</th>
+                <th className='py-3 pr-4 font-medium'>Netto</th>
+                <th className='py-3 font-medium'>Källa</th>
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-white/10'>
+              {sortedSummaries.map((row) => (
+                <tr key={`${row.year}-${row.squad}`}>
+                  <td className='py-3 pr-4 font-semibold text-white'>{row.year}</td>
+                  <td className='py-3 pr-4 text-zinc-300'>{row.squad}</td>
+                  <td className='py-3 pr-4 text-zinc-200'>{formatMsek(row.salesMsek)}</td>
+                  <td className='py-3 pr-4 text-zinc-200'>{formatMsek(row.purchasesMsek)}</td>
+                  <td className='py-3 pr-4 font-semibold text-white'>{formatMsek(row.netMsek)}</td>
+                  <td className='py-3 text-xs text-zinc-400'>{row.sourceNote}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Enskilda övergångar */}
+      <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
+        <div className='mb-5 flex flex-wrap items-center gap-3'>
+          <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Övergångar in / ut</span>
+          <span className='text-sm text-zinc-400'>{sortedTransfers.length} registrerade affärer</span>
+        </div>
+
+        {sortedTransfers.length === 0 ? (
+          <div className='rounded-xl border border-white/10 bg-white/5 p-5 text-sm text-zinc-400'></div>
+        ) : (
+          <div className='overflow-x-auto'>
+            <table className='w-full text-left text-sm'>
+              <thead className='border-b border-white/10 text-xs uppercase text-zinc-400'>
+                <tr>
+                  <th className='py-3 pr-4 font-medium'>Datum</th>
+                  <th className='py-3 pr-4 font-medium'>Spelare</th>
+                  <th className='py-3 pr-4 font-medium'>Riktning</th>
+                  <th className='py-3 pr-4 font-medium'>Klubb</th>
+                  <th className='py-3 pr-4 font-medium'>Belopp</th>
+                  <th className='py-3 font-medium'>Källtyp</th>
+                </tr>
+              </thead>
+              <tbody className='divide-y divide-white/10'>
+                {sortedTransfers.map((t) => (
+                  <tr key={t.id}>
+                    <td className='py-3 pr-4 text-zinc-300'>{t.date}</td>
+                    <td className='py-3 pr-4 font-medium text-white'>{t.playerName}</td>
+                    <td className='py-3 pr-4'>
+                      <span
+                        className={
+                          t.direction === 'out'
+                            ? 'rounded-full bg-[#ffdf00]/15 px-2.5 py-0.5 text-xs font-semibold text-[#ffdf00]'
+                            : 'rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-zinc-200'
+                        }
+                      >
+                        {t.direction === 'out' ? 'Ut' : 'In'}
+                      </span>
+                    </td>
+                    <td className='py-3 pr-4 text-zinc-300'>{t.counterpartyClub}</td>
+                    <td className='py-3 pr-4 text-zinc-200'>{formatMsek(t.feeMsek)}</td>
+                    <td className='py-3 text-xs text-zinc-400'>{SOURCE_LABELS[t.feeSourceType]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* Metod- & regelnot */}
