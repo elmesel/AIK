@@ -2,7 +2,8 @@ import Link from 'next/link';
 import EquityChart from '@/components/EquityChart';
 import EquityHistorySection from '@/components/EquityHistorySection';
 import EquityBumpChart from '@/components/EquityBumpChart';
-import { allsvenskanStandings, equityData, leagueEquityHistory } from '@/data/economyData';
+import { allsvenskanStandings, equityData, leagueEquityHistory, transferVsOperationsData } from '@/data/economyData';
+import TransferVsOperationsChart from '@/components/TransfersVsOperationsChart';
 
 function formatMkr(value: number): string {
   return `${value.toFixed(1).replace('.', ',')} Mkr`;
@@ -65,6 +66,11 @@ export default function EkonomiPage() {
         {/* Equity line chart */}
         <section>
           <EquityChart data={equityData} />
+        </section>
+
+        {/* Transfers Vs Operations chart */}
+        <section>
+          <TransferVsOperationsChart data={transferVsOperationsData} />
         </section>
 
         {/* Collapsible equity history table */}
