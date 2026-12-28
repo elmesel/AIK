@@ -110,58 +110,68 @@ export default function TrupperPage() {
             </div>
           </div>
 
-          <div className='mb-5 grid gap-3 sm:grid-cols-3'>
-            {menNationalityRows.map((row) => (
-              <div key={row.label} className='rounded-xl border border-white/10 bg-white/5 p-4'>
-                <div className='flex items-center justify-between gap-2'>
-                  <p className='text-xs font-semibold text-zinc-300'>{row.label}</p>
-                  <span className='text-xs text-zinc-400 tabular-nums'>{row.count} spelare</span>
-                </div>
-                <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                  {row.avgRemainingYears !== null ? `${row.avgRemainingYears} år` : '–'}
-                </p>
-                <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
-                  {row.expiringWithin12Months} med ≤ 12 mån kvar ({row.remainingSampleSize} med datum)
-                </p>
+          <div className='mb-6 grid gap-6 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2 sm:p-5'>
+            <div>
+              <p className='mb-3 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Återstående kontrakt per pass</p>
+              <div className='divide-y divide-white/10 text-sm'>
+                {menNationalityRows.map((row) => (
+                  <div key={row.label} className='flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0'>
+                    <div>
+                      <p className='font-medium text-zinc-200'>{row.label}</p>
+                      <p className='text-xs text-zinc-400 tabular-nums'>
+                        {row.count} spelare · {row.expiringWithin12Months} ≤ 12 mån kvar ({row.remainingSampleSize} med datum)
+                      </p>
+                    </div>
+                    <span className='font-bold text-white tabular-nums'>{row.avgRemainingYears !== null ? `${row.avgRemainingYears} år` : '–'}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Avtalslängd i data (&lt;18 vs 18–21)</p>
-              <div className='mt-1.5 flex flex-wrap items-baseline gap-2.5 tabular-nums'>
-                <div>
-                  <span className='text-xl font-bold text-white'>
-                    {menYouth.signingUnder18AvgYears !== null ? `${menYouth.signingUnder18AvgYears} år` : '–'}
-                  </span>
-                  <span className='ml-1 text-[11px] text-zinc-400'>&lt;18 (n={menYouth.signingUnder18SampleSize})</span>
+            <div className='sm:border-l sm:border-white/10 sm:pl-6'>
+              <p className='mb-3 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Unga &amp; akademi</p>
+              <div className='divide-y divide-white/10 text-sm'>
+                <div className='flex items-center justify-between gap-3 py-2 first:pt-0'>
+                  <div>
+                    <p className='font-medium text-zinc-200'>Avtalslängd i data (&lt;18 vs 18–21)</p>
+                    <p className='text-xs text-zinc-400'>Registrerat spann (18–21 år exkl. förlängningar)</p>
+                  </div>
+                  <div className='shrink-0 text-right tabular-nums'>
+                    <span className='font-bold text-white'>
+                      {menYouth.signingUnder18AvgYears !== null ? `${menYouth.signingUnder18AvgYears}` : '–'}
+                    </span>
+                    <span className='text-xs text-zinc-400'> / </span>
+                    <span className='font-bold text-white'>
+                      {menYouth.signing18PlusAvgYears !== null ? `${menYouth.signing18PlusAvgYears} år` : '–'}
+                    </span>
+                    <p className='text-[11px] text-zinc-400'>
+                      n={menYouth.signingUnder18SampleSize} / n={menYouth.signing18PlusSampleSize}
+                    </p>
+                  </div>
                 </div>
-                <span className='text-zinc-600'>/</span>
-                <div>
-                  <span className='text-xl font-bold text-white'>
-                    {menYouth.signing18PlusAvgYears !== null ? `${menYouth.signing18PlusAvgYears} år` : '–'}
+
+                <div className='flex items-center justify-between gap-3 py-2'>
+                  <div>
+                    <p className='font-medium text-zinc-200'>Kvar på unga (≤21 år)</p>
+                    <p className='text-xs text-zinc-400 tabular-nums'>
+                      {menYouth.expiringWithin12Months} ≤ 12 mån (n={menYouth.remainingSampleSize})
+                    </p>
+                  </div>
+                  <span className='font-bold text-white tabular-nums'>
+                    {menYouth.remainingAvgYears !== null ? `${menYouth.remainingAvgYears} år` : '–'}
                   </span>
-                  <span className='ml-1 text-[11px] text-zinc-400'>18–21 (n={menYouth.signing18PlusSampleSize})</span>
+                </div>
+
+                <div className='flex items-center justify-between gap-3 py-2 last:pb-0'>
+                  <div>
+                    <p className='font-medium text-zinc-200'>Akademi kvar i snitt</p>
+                    <p className='text-xs text-zinc-400 tabular-nums'>n={menYouth.academyRemainingSampleSize} spelare</p>
+                  </div>
+                  <span className='font-bold text-white tabular-nums'>
+                    {menYouth.academyRemainingAvgYears !== null ? `${menYouth.academyRemainingAvgYears} år` : '–'}
+                  </span>
                 </div>
               </div>
-              <p className='mt-1 text-xs text-zinc-400'>Registrerat spann i trupplistan (18–21 exkl. förlängningar)</p>
-            </div>
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Kvar på unga (≤21 år)</p>
-              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                {menYouth.remainingAvgYears !== null ? `${menYouth.remainingAvgYears} år` : '–'}
-              </p>
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
-                {menYouth.expiringWithin12Months} ≤ 12 mån (n = {menYouth.remainingSampleSize})
-              </p>
-            </div>
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Akademi kvar i snitt</p>
-              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                {menYouth.academyRemainingAvgYears !== null ? `${menYouth.academyRemainingAvgYears} år` : '–'}
-              </p>
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {menYouth.academyRemainingSampleSize} spelare</p>
             </div>
           </div>
 
@@ -203,58 +213,68 @@ export default function TrupperPage() {
             </div>
           </div>
 
-          <div className='mb-5 grid gap-3 sm:grid-cols-3'>
-            {womenNationalityRows.map((row) => (
-              <div key={row.label} className='rounded-xl border border-white/10 bg-white/5 p-4'>
-                <div className='flex items-center justify-between gap-2'>
-                  <p className='text-xs font-semibold text-zinc-300'>{row.label}</p>
-                  <span className='text-xs text-zinc-400 tabular-nums'>{row.count} spelare</span>
-                </div>
-                <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                  {row.avgRemainingYears !== null ? `${row.avgRemainingYears} år` : '–'}
-                </p>
-                <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
-                  {row.expiringWithin12Months} med ≤ 12 mån kvar ({row.remainingSampleSize} med datum)
-                </p>
+          <div className='mb-6 grid gap-6 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2 sm:p-5'>
+            <div>
+              <p className='mb-3 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Återstående kontrakt per pass</p>
+              <div className='divide-y divide-white/10 text-sm'>
+                {womenNationalityRows.map((row) => (
+                  <div key={row.label} className='flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0'>
+                    <div>
+                      <p className='font-medium text-zinc-200'>{row.label}</p>
+                      <p className='text-xs text-zinc-400 tabular-nums'>
+                        {row.count} spelare · {row.expiringWithin12Months} ≤ 12 mån kvar ({row.remainingSampleSize} med datum)
+                      </p>
+                    </div>
+                    <span className='font-bold text-white tabular-nums'>{row.avgRemainingYears !== null ? `${row.avgRemainingYears} år` : '–'}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Avtalslängd i data (&lt;18 vs 18–21)</p>
-              <div className='mt-1.5 flex flex-wrap items-baseline gap-2.5 tabular-nums'>
-                <div>
-                  <span className='text-xl font-bold text-white'>
-                    {womenYouth.signingUnder18AvgYears !== null ? `${womenYouth.signingUnder18AvgYears} år` : '–'}
-                  </span>
-                  <span className='ml-1 text-[11px] text-zinc-400'>&lt;18 (n={womenYouth.signingUnder18SampleSize})</span>
+            <div className='sm:border-l sm:border-white/10 sm:pl-6'>
+              <p className='mb-3 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Unga &amp; akademi</p>
+              <div className='divide-y divide-white/10 text-sm'>
+                <div className='flex items-center justify-between gap-3 py-2 first:pt-0'>
+                  <div>
+                    <p className='font-medium text-zinc-200'>Avtalslängd i data (&lt;18 vs 18–21)</p>
+                    <p className='text-xs text-zinc-400'>Registrerat spann (18–21 år exkl. förlängningar)</p>
+                  </div>
+                  <div className='shrink-0 text-right tabular-nums'>
+                    <span className='font-bold text-white'>
+                      {womenYouth.signingUnder18AvgYears !== null ? `${womenYouth.signingUnder18AvgYears}` : '–'}
+                    </span>
+                    <span className='text-xs text-zinc-400'> / </span>
+                    <span className='font-bold text-white'>
+                      {womenYouth.signing18PlusAvgYears !== null ? `${womenYouth.signing18PlusAvgYears} år` : '–'}
+                    </span>
+                    <p className='text-[11px] text-zinc-400'>
+                      n={womenYouth.signingUnder18SampleSize} / n={womenYouth.signing18PlusSampleSize}
+                    </p>
+                  </div>
                 </div>
-                <span className='text-zinc-600'>/</span>
-                <div>
-                  <span className='text-xl font-bold text-white'>
-                    {womenYouth.signing18PlusAvgYears !== null ? `${womenYouth.signing18PlusAvgYears} år` : '–'}
+
+                <div className='flex items-center justify-between gap-3 py-2'>
+                  <div>
+                    <p className='font-medium text-zinc-200'>Kvar på unga (≤21 år)</p>
+                    <p className='text-xs text-zinc-400 tabular-nums'>
+                      {womenYouth.expiringWithin12Months} ≤ 12 mån (n={womenYouth.remainingSampleSize})
+                    </p>
+                  </div>
+                  <span className='font-bold text-white tabular-nums'>
+                    {womenYouth.remainingAvgYears !== null ? `${womenYouth.remainingAvgYears} år` : '–'}
                   </span>
-                  <span className='ml-1 text-[11px] text-zinc-400'>18–21 (n={womenYouth.signing18PlusSampleSize})</span>
+                </div>
+
+                <div className='flex items-center justify-between gap-3 py-2 last:pb-0'>
+                  <div>
+                    <p className='font-medium text-zinc-200'>Akademi kvar i snitt</p>
+                    <p className='text-xs text-zinc-400 tabular-nums'>n={womenYouth.academyRemainingSampleSize} spelare</p>
+                  </div>
+                  <span className='font-bold text-white tabular-nums'>
+                    {womenYouth.academyRemainingAvgYears !== null ? `${womenYouth.academyRemainingAvgYears} år` : '–'}
+                  </span>
                 </div>
               </div>
-              <p className='mt-1 text-xs text-zinc-400'>Registrerat spann i trupplistan (18–21 exkl. förlängningar)</p>
-            </div>
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Kvar på unga (≤21 år)</p>
-              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                {womenYouth.remainingAvgYears !== null ? `${womenYouth.remainingAvgYears} år` : '–'}
-              </p>
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
-                {womenYouth.expiringWithin12Months} ≤ 12 mån (n = {womenYouth.remainingSampleSize})
-              </p>
-            </div>
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Akademi kvar i snitt</p>
-              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                {womenYouth.academyRemainingAvgYears !== null ? `${womenYouth.academyRemainingAvgYears} år` : '–'}
-              </p>
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {womenYouth.academyRemainingSampleSize} spelare</p>
             </div>
           </div>
 
