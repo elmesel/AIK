@@ -330,6 +330,35 @@ export const allsvenskanStandings: ClubStandingsHistory[] = [
       { year: 2026, position: 11 },
     ],
   },
+  {
+    club: 'Mjällby AIF',
+    positions: [
+      { year: 2021, position: 9 },
+      { year: 2022, position: 9 },
+      { year: 2023, position: 10 },
+      { year: 2024, position: 5 },
+      { year: 2025, position: 1 },
+      { year: 2026, position: 12 },
+    ],
+  },
+  {
+    club: 'IFK Norrköping',
+    positions: [
+      { year: 2021, position: 7 },
+      { year: 2022, position: 12 },
+      { year: 2023, position: 9 },
+      { year: 2024, position: 11 },
+      { year: 2025, position: 14 },
+    ],
+  },
+  {
+    club: 'GAIS',
+    positions: [
+      { year: 2024, position: 6 },
+      { year: 2025, position: 3 },
+      { year: 2026, position: 7 },
+    ],
+  },
 ];
 
 export interface ClubRankPoint {
@@ -427,7 +456,7 @@ export const leagueEquityHistory: ClubEquityHistory[] = [
     ],
   },
   {
-    club: 'AIK Fotboll AB',
+    club: 'AIK Fotboll',
     highlight: true,
     history: [
       { year: 2021, equityMkr: 73.4 },
@@ -435,6 +464,131 @@ export const leagueEquityHistory: ClubEquityHistory[] = [
       { year: 2023, equityMkr: 65.2 },
       { year: 2024, equityMkr: 61.0 },
       { year: 2025, equityMkr: 38.7 },
+    ],
+  },
+];
+
+export interface ClubPersonnelCostHistory {
+  club: string;
+  highlight?: boolean;
+  history: { year: number; costMkr: number }[];
+}
+
+export const leaguePersonnelCostHistory: ClubPersonnelCostHistory[] = [
+  {
+    club: 'Malmö FF',
+    history: [
+      { year: 2021, costMkr: 241.2 },
+      { year: 2022, costMkr: 278.3 },
+      { year: 2023, costMkr: 249.1 },
+      { year: 2024, costMkr: 331.9 },
+      { year: 2025, costMkr: 353.2 },
+    ],
+  },
+  {
+    club: 'Djurgårdens IF',
+    history: [
+      { year: 2021, costMkr: 73.8 },
+      { year: 2022, costMkr: 136.1 },
+      { year: 2023, costMkr: 182.1 },
+      { year: 2024, costMkr: 244.1 },
+      { year: 2025, costMkr: 265.4 },
+    ],
+  },
+  {
+    club: 'BK Häcken',
+    history: [
+      { year: 2021, costMkr: 70.4 },
+      { year: 2022, costMkr: 107.2 },
+      { year: 2023, costMkr: 189.5 },
+      { year: 2024, costMkr: 170.7 },
+      { year: 2025, costMkr: 215.4 },
+    ],
+  },
+  {
+    club: 'AIK Fotboll',
+    highlight: true,
+    history: [
+      { year: 2021, costMkr: 100.2 },
+      { year: 2022, costMkr: 146.5 },
+      { year: 2023, costMkr: 163.5 },
+      { year: 2024, costMkr: 162.3 },
+      { year: 2025, costMkr: 196.8 },
+    ],
+  },
+  {
+    club: 'Hammarby IF',
+    history: [
+      { year: 2021, costMkr: 81.7 },
+      { year: 2022, costMkr: 121.6 },
+      { year: 2023, costMkr: 132.0 },
+      { year: 2024, costMkr: 133.2 },
+      { year: 2025, costMkr: 167.2 },
+    ],
+  },
+  {
+    club: 'IF Elfsborg',
+    history: [
+      { year: 2021, costMkr: 59.4 },
+      { year: 2022, costMkr: 78.5 },
+      { year: 2023, costMkr: 96.8 },
+      { year: 2024, costMkr: 126.5 },
+      { year: 2025, costMkr: 146.1 },
+    ],
+  },
+  {
+    club: 'IFK Göteborg',
+    history: [
+      { year: 2021, costMkr: 75.4 },
+      { year: 2022, costMkr: 78.4 },
+      { year: 2023, costMkr: 90.8 },
+      { year: 2024, costMkr: 102.9 },
+      { year: 2025, costMkr: 121.7 },
+    ],
+  },
+  {
+    club: 'IFK Norrköping',
+    history: [
+      { year: 2021, costMkr: 83.8 },
+      { year: 2022, costMkr: 104.8 },
+      { year: 2023, costMkr: 105.2 },
+      { year: 2024, costMkr: 111.9 },
+      { year: 2025, costMkr: 90.9 },
+    ],
+  },
+  {
+    club: 'IK Sirius',
+    history: [
+      { year: 2021, costMkr: 40.5 },
+      { year: 2022, costMkr: 46.7 },
+      { year: 2023, costMkr: 47.0 },
+      { year: 2024, costMkr: 63.6 },
+      { year: 2025, costMkr: 79.9 },
+    ],
+  },
+  {
+    club: 'Mjällby AIF',
+    history: [
+      { year: 2021, costMkr: 32.9 },
+      { year: 2022, costMkr: 35.8 },
+      { year: 2023, costMkr: 45.1 },
+      { year: 2024, costMkr: 48.8 },
+      { year: 2025, costMkr: 70.6 },
+    ],
+  },
+  {
+    club: 'IF Brommapojkarna',
+    history: [
+      { year: 2023, costMkr: 56.8 },
+      { year: 2024, costMkr: 67.1 },
+      { year: 2025, costMkr: 67.1 },
+    ],
+  },
+  {
+    club: 'GAIS',
+    history: [
+      { year: 2024, costMkr: 28.9 },
+      { year: 2025, costMkr: 40.7 },
     ],
   },
 ];

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import EquityChart from '@/components/EquityChart';
 import EquityHistorySection from '@/components/EquityHistorySection';
-import EquityBumpChart from '@/components/EquityBumpChart';
-import { allsvenskanStandings, equityData, leagueEquityHistory, transferVsOperationsData } from '@/data/economyData';
+import LeagueEconomyMatrix from '@/components/LeagueEconomyMatrix';
+import { allsvenskanStandings, equityData, leaguePersonnelCostHistory, transferVsOperationsData } from '@/data/economyData';
 import TransferVsOperationsChart from '@/components/TransfersVsOperationsChart';
 
 function formatMkr(value: number): string {
@@ -92,9 +92,9 @@ export default function EkonomiPage() {
           </Link>
         </section>
 
-        {/* League comparison bump chart */}
+        {/* League comparison matrix */}
         <section>
-          <EquityBumpChart equityData={leagueEquityHistory} standingsData={allsvenskanStandings} />
+          <LeagueEconomyMatrix personnelData={leaguePersonnelCostHistory} standingsData={allsvenskanStandings} />
         </section>
 
         {/* Footer note */}
@@ -102,7 +102,8 @@ export default function EkonomiPage() {
           <p className='font-semibold text-accent'>Om siffrorna</p>
           <p className='mt-1'>
             Uppgifterna avser AIK Fotboll AB:s egna kapital i miljoner kronor (Mkr). Baserat på officiella bokslutskommunikéer och delårsrapporter. Q3
-            2026 avser ställningen per 30 sep 2026.
+            2026 avser ställningen per 30 sep 2026. Ligajämförelsen bygger på SvFF:s personalkostnadsunderlag (2021 exkl. avskrivningar på
+            spelarförvärv; 2022–2025 inkl. avskrivningar).
           </p>
         </footer>
       </div>
