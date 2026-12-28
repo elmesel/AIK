@@ -8,6 +8,8 @@ interface LeagueEconomyMatrixProps {
   standingsData: ClubStandingsHistory[];
 }
 
+type SortKey = 'position' | 'costRank' | 'costMkr' | 'delta';
+
 function normalizeClubKey(name: string): string {
   return name
     .toLowerCase()
@@ -37,8 +39,19 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
   }, [personnelData, standingsData]);
 
   const [selectedYear, setSelectedYear] = useState<number>(() => (years.includes(2025) ? 2025 : (years[0] ?? 2025)));
+  const [sortKey, setSortKey] = useState<SortKey>('position');
+  const [sortAsc, setSortAsc] = useState<boolean>(true);
 
-  const { rows, maxCost, hasAnyCostForYear } = useMemo(() => {
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortAsc((prev) => !prev);
+      return;
+    }
+    setSortKey(key);
+    setSortAsc(key === 'position' || key === 'costRank');
+  };
+
+  const { rows, maxCost, hasAnyCostForYear, summary } = useMemo(() => {
     const map = new Map<
       string,
       {
@@ -85,24 +98,64 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
     const rankByKey = new Map<string, number>();
     rankedCost.forEach((r, i) => rankByKey.set(r.key, i + 1));
 
-    const enriched = list
-      .map((r) => {
-        const costRank = rankByKey.get(r.key) ?? null;
-        const delta = costRank !== null && r.position !== null ? costRank - r.position : null;
-        return { ...r, costRank, delta, scopeNote: getScopeNote(r.key, selectedYear) };
-      })
-      .sort((a, b) => {
-        if (a.position !== null && b.position !== null) return a.position - b.position;
-        if (a.position !== null) return -1;
-        if (b.position !== null) return 1;
-        return (b.costMkr ?? -Infinity) - (a.costMkr ?? -Infinity);
-      });
+    const enriched = list.map((r) => {
+      const costRank = rankByKey.get(r.key) ?? null;
+      const delta = costRank !== null && r.position !== null ? costRank - r.position : null;
+      return { ...r, costRank, delta, scopeNote: getScopeNote(r.key, selectedYear) };
+    });
 
-    return { rows: enriched, maxCost: max, hasAnyCostForYear: hasCosts };
-  }, [personnelData, standingsData, selectedYear]);
+    const sorted = [...enriched].sort((a, b) => {
+      let cmp = 0;
+
+      if (sortKey === 'position') {
+        const av = a.position ?? Number.POSITIVE_INFINITY;
+        const bv = b.position ?? Number.POSITIVE_INFINITY;
+        cmp = av - bv;
+      } else if (sortKey === 'costRank') {
+        const av = a.costRank ?? Number.POSITIVE_INFINITY;
+        const bv = b.costRank ?? Number.POSITIVE_INFINITY;
+        cmp = av - bv;
+      } else if (sortKey === 'costMkr') {
+        const av = a.costMkr ?? Number.NEGATIVE_INFINITY;
+        const bv = b.costMkr ?? Number.NEGATIVE_INFINITY;
+        cmp = av - bv;
+      } else if (sortKey === 'delta') {
+        const av = a.delta ?? Number.NEGATIVE_INFINITY;
+        const bv = b.delta ?? Number.NEGATIVE_INFINITY;
+        cmp = av - bv;
+      }
+
+      if (cmp === 0) {
+        cmp = (a.position ?? 999) - (b.position ?? 999) || (b.costMkr ?? -1) - (a.costMkr ?? -1);
+      }
+
+      return sortAsc ? cmp : -cmp;
+    });
+
+    const totalCostMkr = enriched.reduce((sum, r) => sum + (r.costMkr ?? 0), 0);
+    const aikRow = enriched.find((r) => r.highlight || r.key.startsWith('aik')) ?? null;
+    const bestOverperformer = [...enriched].filter((r) => r.delta !== null).sort((a, b) => (b.delta ?? -999) - (a.delta ?? -999))[0] ?? null;
+
+    return {
+      rows: sorted,
+      maxCost: max,
+      hasAnyCostForYear: hasCosts,
+      summary: {
+        totalCostMkr,
+        aikCostRank: aikRow?.costRank ?? null,
+        aikDelta: aikRow?.delta ?? null,
+        bestOverperformer,
+      },
+    };
+  }, [personnelData, standingsData, selectedYear, sortKey, sortAsc]);
 
   const is2021 = selectedYear === 2021;
   const isMissingCostSeason = selectedYear >= 2026 && !hasAnyCostForYear;
+
+  const renderSortIndicator = (key: SortKey) => {
+    if (sortKey !== key) return <span className='ml-1 text-white/30'>↕</span>;
+    return <span className='ml-1 text-accent'>{sortAsc ? '↑' : '↓'}</span>;
+  };
 
   return (
     <section
@@ -115,7 +168,9 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
             Ligajämförelse
           </span>
           <h2 className='mt-2 font-display text-2xl font-bold tracking-tight text-white'>Personalkostnader mot tabellplacering</h2>
-          <p className='mt-1 text-xs text-white/60'>Jämför klubbarnas personalkostnader, lönerank och allsvensk slutplacering per säsong.</p>
+          <p className='mt-1 text-xs text-white/60'>
+            Jämför klubbarnas personalkostnader, lönerank och allsvensk slutplacering per säsong. Klicka på en kolumn för att sortera.
+          </p>
         </div>
 
         <label className='flex items-center gap-2 text-xs text-white/70'>
@@ -148,6 +203,42 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
         </label>
       </div>
 
+      {/* Dashboard summary strip */}
+      <div className='mb-5 grid gap-3 sm:grid-cols-3'>
+        <div className='rounded-lg border border-white/10 bg-white/3 px-4 py-3'>
+          <p className='text-[11px] font-medium tracking-wide text-white/55 uppercase'>AIK lönerank</p>
+          <div className='mt-1 flex items-baseline gap-2'>
+            <span className='text-lg font-bold text-accent tabular-nums'>{summary.aikCostRank !== null ? `#${summary.aikCostRank}` : '–'}</span>
+            {summary.aikDelta !== null && (
+              <span
+                className={`text-xs font-semibold tabular-nums ${
+                  summary.aikDelta > 0 ? 'text-emerald-400' : summary.aikDelta < 0 ? 'text-rose-400' : 'text-white/60'
+                }`}
+              >
+                ({summary.aikDelta > 0 ? `+${summary.aikDelta}` : summary.aikDelta === 0 ? '±0' : summary.aikDelta} vs. ekonomi)
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className='rounded-lg border border-white/10 bg-white/3 px-4 py-3'>
+          <p className='text-[11px] font-medium tracking-wide text-white/55 uppercase'>Största överprestation</p>
+          <div className='mt-1 flex items-baseline justify-between gap-2'>
+            <span className='truncate text-sm font-semibold text-white'>{summary.bestOverperformer ? summary.bestOverperformer.name : '–'}</span>
+            {summary.bestOverperformer?.delta !== null && summary.bestOverperformer?.delta !== undefined && (
+              <span className='text-sm font-bold text-emerald-400 tabular-nums'>
+                {summary.bestOverperformer.delta > 0 ? `+${summary.bestOverperformer.delta}` : summary.bestOverperformer.delta}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className='rounded-lg border border-white/10 bg-white/3 px-4 py-3'>
+          <p className='text-[11px] font-medium tracking-wide text-white/55 uppercase'>Total kostnad i urvalet</p>
+          <p className='mt-1 text-lg font-bold text-white tabular-nums'>{hasAnyCostForYear ? formatMkr(summary.totalCostMkr) : '–'}</p>
+        </div>
+      </div>
+
       {is2021 && (
         <div className='mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-200'>
           2021 redovisar enbart rena personalkostnader i SvFF:s underlag (utan avskrivningar på spelarförvärv) och är därför inte helt jämförbar med
@@ -166,11 +257,27 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
           <thead>
             <tr className='border-b border-white/10 text-xs text-white/55 uppercase'>
               <th className='py-2.5 pr-4'>Klubb</th>
-              <th className='px-3 py-2.5 text-right'>Personalkostnad</th>
+              <th className='px-3 py-2.5 text-right'>
+                <button type='button' onClick={() => handleSort('costMkr')} className='hover:text-white'>
+                  Personalkostnad{renderSortIndicator('costMkr')}
+                </button>
+              </th>
               <th className='hidden px-3 py-2.5 sm:table-cell'>Fördelning</th>
-              <th className='px-3 py-2.5 text-right'>Lönerank</th>
-              <th className='px-3 py-2.5 text-right'>Tabell</th>
-              <th className='py-2.5 pl-3 text-right'>vs. ekonomi</th>
+              <th className='px-3 py-2.5 text-right'>
+                <button type='button' onClick={() => handleSort('costRank')} className='hover:text-white'>
+                  Lönerank{renderSortIndicator('costRank')}
+                </button>
+              </th>
+              <th className='px-3 py-2.5 text-right'>
+                <button type='button' onClick={() => handleSort('position')} className='hover:text-white'>
+                  Tabell{renderSortIndicator('position')}
+                </button>
+              </th>
+              <th className='py-2.5 pl-3 text-right'>
+                <button type='button' onClick={() => handleSort('delta')} className='hover:text-white'>
+                  vs. ekonomi{renderSortIndicator('delta')}
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -220,9 +327,10 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
       </div>
 
       <p className='mt-4 text-xs leading-relaxed text-white/55'>
-        Delta = lönerank minus tabellplacering (positivt värde = bättre tabellplacering än lönerank). Lönerank är beräknad internt inom det valda
-        klubburvalet. Redovisningsförändringar: SvFF:s rapport för 2021 avser enbart rena personalkostnader, medan 2022–2025 inkluderar avskrivningar
-        på spelarförvärv. Djurgården (fr.o.m. 2022) och Hammarby (fr.o.m. 2023) redovisar hela föreningskoncernen inklusive moderföreningen.
+        Delta = lönerank minus tabellplacering (positivt värde = bättre tabellplacering än lönerank). Standardordning: tabellplacering för vald
+        säsong. Lönerank är beräknad internt inom det valda klubburvalet. Redovisningsförändringar: SvFF:s rapport för 2021 avser enbart rena
+        personalkostnader, medan 2022–2025 inkluderar avskrivningar på spelarförvärv. Djurgården (fr.o.m. 2022) och Hammarby (fr.o.m. 2023) redovisar
+        hela föreningskoncernen inklusive moderföreningen.
       </p>
     </section>
   );
