@@ -166,7 +166,7 @@ export function SquadTable({ players, referenceDateIso, showFinancials = true, d
             <tbody className='divide-y divide-white/10'>
               {rows.map((p) => {
                 const age = calcAge(p.birthDate, referenceDateIso);
-                const monthsLeft = monthsRemainingIso(referenceDateIso, p.contractUntil);
+                const monthsLeft = monthsRemainingIso(p.contractUntil, referenceDateIso);
                 const expiringSoon = monthsLeft !== null && monthsLeft <= 18;
 
                 return (

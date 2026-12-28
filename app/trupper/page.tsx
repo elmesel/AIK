@@ -129,11 +129,23 @@ export default function TrupperPage() {
 
           <div className='mb-6 grid gap-3 sm:grid-cols-3'>
             <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Snitt signering (≤21 år)</p>
-              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                {menYouth.signingTermAvgYears !== null ? `${menYouth.signingTermAvgYears} år` : '–'}
-              </p>
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {menYouth.signingTermSampleSize} avtal</p>
+              <p className='text-xs font-semibold text-zinc-300'>Avtalslängd i data (&lt;18 vs 18–21)</p>
+              <div className='mt-1.5 flex flex-wrap items-baseline gap-2.5 tabular-nums'>
+                <div>
+                  <span className='text-xl font-bold text-white'>
+                    {menYouth.signingUnder18AvgYears !== null ? `${menYouth.signingUnder18AvgYears} år` : '–'}
+                  </span>
+                  <span className='ml-1 text-[11px] text-zinc-400'>&lt;18 (n={menYouth.signingUnder18SampleSize})</span>
+                </div>
+                <span className='text-zinc-600'>/</span>
+                <div>
+                  <span className='text-xl font-bold text-white'>
+                    {menYouth.signing18PlusAvgYears !== null ? `${menYouth.signing18PlusAvgYears} år` : '–'}
+                  </span>
+                  <span className='ml-1 text-[11px] text-zinc-400'>18–21 (n={menYouth.signing18PlusSampleSize})</span>
+                </div>
+              </div>
+              <p className='mt-1 text-xs text-zinc-400'>Registrerat spann i trupplistan (18–21 exkl. förlängningar)</p>
             </div>
             <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
               <p className='text-xs font-semibold text-zinc-300'>Kvar på unga (≤21 år)</p>
@@ -210,11 +222,23 @@ export default function TrupperPage() {
 
           <div className='mb-6 grid gap-3 sm:grid-cols-3'>
             <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-semibold text-zinc-300'>Snitt signering (≤21 år)</p>
-              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
-                {womenYouth.signingTermAvgYears !== null ? `${womenYouth.signingTermAvgYears} år` : '–'}
-              </p>
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {womenYouth.signingTermSampleSize} avtal</p>
+              <p className='text-xs font-semibold text-zinc-300'>Avtalslängd i data (&lt;18 vs 18–21)</p>
+              <div className='mt-1.5 flex flex-wrap items-baseline gap-2.5 tabular-nums'>
+                <div>
+                  <span className='text-xl font-bold text-white'>
+                    {womenYouth.signingUnder18AvgYears !== null ? `${womenYouth.signingUnder18AvgYears} år` : '–'}
+                  </span>
+                  <span className='ml-1 text-[11px] text-zinc-400'>&lt;18 (n={womenYouth.signingUnder18SampleSize})</span>
+                </div>
+                <span className='text-zinc-600'>/</span>
+                <div>
+                  <span className='text-xl font-bold text-white'>
+                    {womenYouth.signing18PlusAvgYears !== null ? `${womenYouth.signing18PlusAvgYears} år` : '–'}
+                  </span>
+                  <span className='ml-1 text-[11px] text-zinc-400'>18–21 (n={womenYouth.signing18PlusSampleSize})</span>
+                </div>
+              </div>
+              <p className='mt-1 text-xs text-zinc-400'>Registrerat spann i trupplistan (18–21 exkl. förlängningar)</p>
             </div>
             <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
               <p className='text-xs font-semibold text-zinc-300'>Kvar på unga (≤21 år)</p>
