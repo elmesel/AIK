@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { PositionRole, SquadPlayer } from '@/data/squad';
+import { NationalityBadges } from './CountryFlag';
 
 type SortKey = 'position' | 'contractUntil' | 'marketValueEur' | 'name';
 
@@ -148,6 +149,7 @@ export function SquadTable({ players, referenceDateIso, showFinancials = true, d
                   <tr key={p.id} className='hover:bg-white/3'>
                     <td className='px-4 py-2.5 font-medium text-white'>
                       <div className='flex flex-wrap items-center gap-2'>
+                        <NationalityBadges nationalities={p.nationality} />
                         <span>{p.name}</span>
                         {p.academyProduct && (
                           <span className='rounded-full bg-[#ffdf00]/15 px-2 py-0.5 text-[11px] font-semibold text-[#ffdf00]'>Akademi</span>

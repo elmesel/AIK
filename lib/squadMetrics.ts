@@ -15,6 +15,21 @@ export interface SquadMetrics {
   referenceDateIso: string;
 }
 
+export interface NationalityBucketSummary {
+  label: string;
+  count: number;
+  avgRemainingYears: number | null;
+  remainingSampleSize: number;
+  expiringWithin12Months: number;
+}
+
+export interface NationalityContractComparison {
+  swedenOnly: NationalityBucketSummary;
+  dualWithSweden: NationalityBucketSummary;
+  nonSwedish: NationalityBucketSummary;
+  unknownNationality: number;
+}
+
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
 
 export function calculateSquadMetrics(
@@ -77,5 +92,62 @@ export function calculateSquadMetrics(
     avgYouthSigningTermYears: avg(youthTerms),
     youthSigningSampleSize: youthTerms.length,
     referenceDateIso: referenceDate.toISOString().slice(0, 10),
+  };
+}
+
+export function calculateNationalityContractComparison(
+  players: SquadPlayer[],
+  options: { referenceDate?: Date; includeOnLoan?: boolean } = {},
+): NationalityContractComparison {
+  const { referenceDate = new Date(`${DEFAULT_REFERENCE_DATE_ISO}T00:00:00Z`), includeOnLoan = false } = options;
+  const filtered = includeOnLoan ? players : players.filter((p) => p.status !== 'on_loan');
+
+  const buckets = {
+    swedenOnly: { label: 'Enbart Sverige', count: 0, values: [] as number[], expiring: 0 },
+    dualWithSweden: { label: 'Dubbelt (inkl. Sverige)', count: 0, values: [] as number[], expiring: 0 },
+    nonSwedish: { label: 'Utan svenskt pass', count: 0, values: [] as number[], expiring: 0 },
+  };
+  let unknownNationality = 0;
+
+  for (const player of filtered) {
+    const nationalities = player.nationality?.filter(Boolean) ?? [];
+    let target: typeof buckets.swedenOnly | null = null;
+
+    if (nationalities.length === 0) {
+      unknownNationality++;
+    } else {
+      const hasSweden = nationalities.includes('Sweden');
+      if (hasSweden && nationalities.length === 1) target = buckets.swedenOnly;
+      else if (hasSweden) target = buckets.dualWithSweden;
+      else target = buckets.nonSwedish;
+    }
+
+    if (!target) continue;
+    target.count++;
+
+    if (player.contractUntil) {
+      const until = new Date(player.contractUntil);
+      const remaining = (until.getTime() - referenceDate.getTime()) / MS_PER_YEAR;
+      if (Number.isFinite(remaining)) {
+        const clamped = Math.max(0, remaining);
+        target.values.push(clamped);
+        if (clamped <= 1) target.expiring++;
+      }
+    }
+  }
+
+  const toSummary = (b: typeof buckets.swedenOnly): NationalityBucketSummary => ({
+    label: b.label,
+    count: b.count,
+    avgRemainingYears: b.values.length > 0 ? Number((b.values.reduce((s, n) => s + n, 0) / b.values.length).toFixed(1)) : null,
+    remainingSampleSize: b.values.length,
+    expiringWithin12Months: b.expiring,
+  });
+
+  return {
+    swedenOnly: toSummary(buckets.swedenOnly),
+    dualWithSweden: toSummary(buckets.dualWithSweden),
+    nonSwedish: toSummary(buckets.nonSwedish),
+    unknownNationality,
   };
 }

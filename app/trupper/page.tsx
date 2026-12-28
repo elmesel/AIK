@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '@/data/squad';
-import { calculateSquadMetrics } from '@/lib/squadMetrics';
+import { calculateNationalityContractComparison, calculateSquadMetrics } from '@/lib/squadMetrics';
 import { SquadTable } from '@/components/SquadTable';
 
 function formatEurMillions(value: number): string {
@@ -13,12 +13,15 @@ function formatEurMillions(value: number): string {
 export default function TrupperPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
+  const menNationalityContracts = calculateNationalityContractComparison(aikMenSquad);
 
   const referenceDateIso = menMetrics.referenceDateIso ?? womenMetrics.referenceDateIso ?? '2026-12-27';
 
   const menMarketValueSum = aikMenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
   const menLoansCount = aikMenSquad.filter((p) => p.status === 'on_loan').length;
   const womenLoansCount = aikWomenSquad.filter((p) => p.status === 'on_loan').length;
+
+  const nationalityRows = [menNationalityContracts.swedenOnly, menNationalityContracts.dualWithSweden, menNationalityContracts.nonSwedish];
 
   return (
     <main className='min-h-screen'>
@@ -56,7 +59,9 @@ export default function TrupperPage() {
           <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
             <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Damtruppen</p>
             <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{womenMetrics.totalPlayers} spelare</p>
-            <p className='mt-1 text-xs text-white/60'>{womenLoansCount} utlånad · datum saknas i data</p>
+            <p className='mt-1 text-xs text-white/60'>
+              {womenLoansCount} utlånad · {womenMetrics.academySharePct}% akademi
+            </p>
           </div>
         </section>
 
@@ -72,6 +77,23 @@ export default function TrupperPage() {
             <span className='text-xs text-zinc-400'>Markerade kontraktsår (2026–2027) förtjänar extra bevakning</span>
           </div>
 
+          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
+            {nationalityRows.map((row) => (
+              <div key={row.label} className='rounded-xl border border-white/10 bg-white/5 p-4'>
+                <div className='flex items-center justify-between gap-2'>
+                  <p className='text-xs font-semibold text-zinc-300'>{row.label}</p>
+                  <span className='text-xs text-zinc-400 tabular-nums'>{row.count} spelare</span>
+                </div>
+                <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                  {row.avgRemainingYears !== null ? `${row.avgRemainingYears} år` : '–'}
+                </p>
+                <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
+                  {row.expiringWithin12Months} med ≤ 12 mån kvar ({row.remainingSampleSize} med datum)
+                </p>
+              </div>
+            ))}
+          </div>
+
           <SquadTable players={aikMenSquad} referenceDateIso={referenceDateIso} showFinancials defaultGroupByPosition />
         </section>
 
@@ -80,9 +102,9 @@ export default function TrupperPage() {
           <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
             <div className='flex flex-wrap items-center gap-3'>
               <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Damtruppen</span>
-              <span className='text-sm text-zinc-400'>{womenMetrics.totalPlayers} spelare i trupplistan</span>
+              <span className='text-sm text-zinc-400'>{womenMetrics.totalPlayers} aktiva spelare i trupplistan</span>
             </div>
-            <span className='text-xs text-zinc-400'>Födelsedatum, kontrakt och värderingar saknas i nuvarande datakälla</span>
+            <span className='text-xs text-zinc-400'>Marknadsvärden är externa referenser (ej officiella)</span>
           </div>
 
           <SquadTable players={aikWomenSquad} referenceDateIso={referenceDateIso} showFinancials={false} defaultGroupByPosition />
