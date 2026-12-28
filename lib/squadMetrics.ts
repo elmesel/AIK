@@ -30,17 +30,52 @@ export interface NationalityContractComparison {
   unknownNationality: number;
 }
 
+export interface YouthContractMetrics {
+  signingTermAvgYears: number | null;
+  signingTermSampleSize: number;
+  remainingAvgYears: number | null;
+  remainingSampleSize: number;
+  expiringWithin12Months: number;
+  academyRemainingAvgYears: number | null;
+  academyRemainingSampleSize: number;
+}
+
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
+const MS_PER_MONTH = MS_PER_YEAR / 12;
+
+function parseIsoUtc(dateStr: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month, day));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function yearsBetweenUtc(startIso: string, endIso: string): number | null {
+  const start = parseIsoUtc(startIso);
+  const end = parseIsoUtc(endIso);
+  if (!start || !end) return null;
+  return (end.getTime() - start.getTime()) / MS_PER_YEAR;
+}
+
+export function monthsRemainingIso(referenceDateIso: string, contractUntil?: string | null): number | null {
+  if (!contractUntil) return null;
+  const years = yearsBetweenUtc(referenceDateIso, contractUntil);
+  if (years === null) return null;
+  return (years * MS_PER_YEAR) / MS_PER_MONTH;
+}
 
 export function calculateSquadMetrics(
   players: SquadPlayer[],
   options: {
-    referenceDate?: Date;
+    referenceDateIso?: string;
     includeOnLoan?: boolean;
     maxYouthSigningAge?: number;
   } = {},
 ): SquadMetrics {
-  const { referenceDate = new Date(`${DEFAULT_REFERENCE_DATE_ISO}T00:00:00Z`), includeOnLoan = false, maxYouthSigningAge = 21 } = options;
+  const { referenceDateIso = DEFAULT_REFERENCE_DATE_ISO, includeOnLoan = false, maxYouthSigningAge = 21 } = options;
 
   const filtered = includeOnLoan ? players : players.filter((p) => p.status !== 'on_loan');
 
@@ -53,27 +88,22 @@ export function calculateSquadMetrics(
     if (player.academyProduct) academyCount++;
 
     if (player.birthDate) {
-      const birth = new Date(player.birthDate);
-      const age = (referenceDate.getTime() - birth.getTime()) / MS_PER_YEAR;
-      if (Number.isFinite(age) && age > 0) ages.push(age);
+      const age = yearsBetweenUtc(player.birthDate, referenceDateIso);
+      if (age !== null && Number.isFinite(age) && age > 0) ages.push(age);
     }
 
     if (player.contractUntil) {
-      const until = new Date(player.contractUntil);
-      const remaining = (until.getTime() - referenceDate.getTime()) / MS_PER_YEAR;
-      if (Number.isFinite(remaining)) {
+      const remaining = yearsBetweenUtc(referenceDateIso, player.contractUntil);
+      if (remaining !== null && Number.isFinite(remaining)) {
         remainingYears.push(Math.max(0, remaining));
       }
     }
 
     if (player.birthDate && player.contractSignedAt && player.contractUntil) {
-      const birth = new Date(player.birthDate);
-      const signed = new Date(player.contractSignedAt);
-      const until = new Date(player.contractUntil);
-      const ageAtSigning = (signed.getTime() - birth.getTime()) / MS_PER_YEAR;
-      const termYears = (until.getTime() - signed.getTime()) / MS_PER_YEAR;
+      const ageAtSigning = yearsBetweenUtc(player.birthDate, player.contractSignedAt);
+      const termYears = yearsBetweenUtc(player.contractSignedAt, player.contractUntil);
 
-      if (ageAtSigning <= maxYouthSigningAge && termYears > 0) {
+      if (ageAtSigning !== null && termYears !== null && ageAtSigning <= maxYouthSigningAge && termYears > 0) {
         youthTerms.push(termYears);
       }
     }
@@ -91,15 +121,15 @@ export function calculateSquadMetrics(
     contractRemainingSampleSize: remainingYears.length,
     avgYouthSigningTermYears: avg(youthTerms),
     youthSigningSampleSize: youthTerms.length,
-    referenceDateIso: referenceDate.toISOString().slice(0, 10),
+    referenceDateIso,
   };
 }
 
 export function calculateNationalityContractComparison(
   players: SquadPlayer[],
-  options: { referenceDate?: Date; includeOnLoan?: boolean } = {},
+  options: { referenceDateIso?: string; includeOnLoan?: boolean } = {},
 ): NationalityContractComparison {
-  const { referenceDate = new Date(`${DEFAULT_REFERENCE_DATE_ISO}T00:00:00Z`), includeOnLoan = false } = options;
+  const { referenceDateIso = DEFAULT_REFERENCE_DATE_ISO, includeOnLoan = false } = options;
   const filtered = includeOnLoan ? players : players.filter((p) => p.status !== 'on_loan');
 
   const buckets = {
@@ -126,9 +156,8 @@ export function calculateNationalityContractComparison(
     target.count++;
 
     if (player.contractUntil) {
-      const until = new Date(player.contractUntil);
-      const remaining = (until.getTime() - referenceDate.getTime()) / MS_PER_YEAR;
-      if (Number.isFinite(remaining)) {
+      const remaining = yearsBetweenUtc(referenceDateIso, player.contractUntil);
+      if (remaining !== null && Number.isFinite(remaining)) {
         const clamped = Math.max(0, remaining);
         target.values.push(clamped);
         if (clamped <= 1) target.expiring++;
@@ -149,5 +178,59 @@ export function calculateNationalityContractComparison(
     dualWithSweden: toSummary(buckets.dualWithSweden),
     nonSwedish: toSummary(buckets.nonSwedish),
     unknownNationality,
+  };
+}
+
+export function calculateYouthContractMetrics(
+  players: SquadPlayer[],
+  options: {
+    referenceDateIso?: string;
+    includeOnLoan?: boolean;
+    maxYouthAge?: number;
+  } = {},
+): YouthContractMetrics {
+  const { referenceDateIso = DEFAULT_REFERENCE_DATE_ISO, includeOnLoan = false, maxYouthAge = 21 } = options;
+
+  const filtered = includeOnLoan ? players : players.filter((p) => p.status !== 'on_loan');
+
+  const signingTerms: number[] = [];
+  const remainingYouthYears: number[] = [];
+  const academyRemainingYears: number[] = [];
+  let expiringWithin12Months = 0;
+
+  for (const player of filtered) {
+    const ageAtRef = player.birthDate ? yearsBetweenUtc(player.birthDate, referenceDateIso) : null;
+    const isYoungNow = ageAtRef !== null && ageAtRef <= maxYouthAge;
+
+    const ageAtSigning = player.birthDate && player.contractSignedAt ? yearsBetweenUtc(player.birthDate, player.contractSignedAt) : null;
+
+    if (player.contractSignedAt && player.contractUntil && ageAtSigning !== null && ageAtSigning <= maxYouthAge) {
+      const term = yearsBetweenUtc(player.contractSignedAt, player.contractUntil);
+      if (term !== null && term > 0) signingTerms.push(term);
+    }
+
+    const remainingRaw = player.contractUntil ? yearsBetweenUtc(referenceDateIso, player.contractUntil) : null;
+    const remaining = remainingRaw !== null && Number.isFinite(remainingRaw) ? Math.max(0, remainingRaw) : null;
+
+    if (isYoungNow && remaining !== null) {
+      remainingYouthYears.push(remaining);
+      if (remaining <= 1) expiringWithin12Months++;
+    }
+
+    if (player.academyProduct && remaining !== null) {
+      academyRemainingYears.push(remaining);
+    }
+  }
+
+  const avg = (arr: number[]) => (arr.length > 0 ? Number((arr.reduce((sum, n) => sum + n, 0) / arr.length).toFixed(1)) : null);
+
+  return {
+    signingTermAvgYears: avg(signingTerms),
+    signingTermSampleSize: signingTerms.length,
+    remainingAvgYears: avg(remainingYouthYears),
+    remainingSampleSize: remainingYouthYears.length,
+    expiringWithin12Months,
+    academyRemainingAvgYears: avg(academyRemainingYears),
+    academyRemainingSampleSize: academyRemainingYears.length,
   };
 }

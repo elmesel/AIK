@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '@/data/squad';
-import { calculateNationalityContractComparison, calculateSquadMetrics } from '@/lib/squadMetrics';
+import {
+  calculateNationalityContractComparison,
+  calculateSquadMetrics,
+  calculateYouthContractMetrics,
+  DEFAULT_REFERENCE_DATE_ISO,
+} from '@/lib/squadMetrics';
 import { SquadTable } from '@/components/SquadTable';
 
 function formatEurMillions(value: number): string {
@@ -11,12 +16,16 @@ function formatEurMillions(value: number): string {
 }
 
 export default function TrupperPage() {
-  const menMetrics = calculateSquadMetrics(aikMenSquad);
-  const womenMetrics = calculateSquadMetrics(aikWomenSquad);
-  const menNationalityContracts = calculateNationalityContractComparison(aikMenSquad);
-  const womenNationalityContracts = calculateNationalityContractComparison(aikWomenSquad);
+  const referenceDateIso = DEFAULT_REFERENCE_DATE_ISO;
 
-  const referenceDateIso = menMetrics.referenceDateIso ?? womenMetrics.referenceDateIso ?? '2026-12-27';
+  const menMetrics = calculateSquadMetrics(aikMenSquad, { referenceDateIso });
+  const womenMetrics = calculateSquadMetrics(aikWomenSquad, { referenceDateIso });
+
+  const menNationalityContracts = calculateNationalityContractComparison(aikMenSquad, { referenceDateIso });
+  const womenNationalityContracts = calculateNationalityContractComparison(aikWomenSquad, { referenceDateIso });
+
+  const menYouth = calculateYouthContractMetrics(aikMenSquad, { referenceDateIso });
+  const womenYouth = calculateYouthContractMetrics(aikWomenSquad, { referenceDateIso });
 
   const menMarketValueSum = aikMenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
   const womenMarketValueSum = aikWomenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
@@ -77,7 +86,7 @@ export default function TrupperPage() {
                 Återstående snittkontrakt: {menMetrics.avgContractRemainingYears !== null ? `${menMetrics.avgContractRemainingYears} år` : '–'}
               </span>
             </div>
-            <span className='text-xs text-zinc-400'>Markerade kontraktsår (2026–2027) förtjänar extra bevakning</span>
+            <span className='text-xs text-zinc-400'>Kontrakt med ≤ 18 månader kvar markeras i tabellen</span>
           </div>
 
           <div className='mb-5 grid gap-3 sm:grid-cols-4'>
@@ -85,26 +94,23 @@ export default function TrupperPage() {
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Snittålder</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>{menMetrics.averageAge !== null ? `${menMetrics.averageAge} år` : '–'}</p>
             </div>
-
             <div className='rounded-xl border border-white/10 bg-white/5 p-3.5'>
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Akademiandel</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>{menMetrics.academySharePct}%</p>
             </div>
-
             <div className='rounded-xl border border-white/10 bg-white/5 p-3.5'>
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Snittkontrakt kvar</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>
                 {menMetrics.avgContractRemainingYears !== null ? `${menMetrics.avgContractRemainingYears} år` : '–'}
               </p>
             </div>
-
             <div className='rounded-xl border border-white/10 bg-white/5 p-3.5'>
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Uppsk. värde</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>{formatEurMillions(menMarketValueSum)}</p>
             </div>
           </div>
 
-          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
+          <div className='mb-5 grid gap-3 sm:grid-cols-3'>
             {menNationalityRows.map((row) => (
               <div key={row.label} className='rounded-xl border border-white/10 bg-white/5 p-4'>
                 <div className='flex items-center justify-between gap-2'>
@@ -119,6 +125,32 @@ export default function TrupperPage() {
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-semibold text-zinc-300'>Snitt signering (≤21 år)</p>
+              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                {menYouth.signingTermAvgYears !== null ? `${menYouth.signingTermAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {menYouth.signingTermSampleSize} avtal</p>
+            </div>
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-semibold text-zinc-300'>Kvar på unga (≤21 år)</p>
+              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                {menYouth.remainingAvgYears !== null ? `${menYouth.remainingAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
+                {menYouth.expiringWithin12Months} ≤ 12 mån (n = {menYouth.remainingSampleSize})
+              </p>
+            </div>
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-semibold text-zinc-300'>Akademi kvar i snitt</p>
+              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                {menYouth.academyRemainingAvgYears !== null ? `${menYouth.academyRemainingAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {menYouth.academyRemainingSampleSize} spelare</p>
+            </div>
           </div>
 
           <SquadTable players={aikMenSquad} referenceDateIso={referenceDateIso} showFinancials defaultGroupByPosition />
@@ -143,26 +175,23 @@ export default function TrupperPage() {
                 {womenMetrics.averageAge !== null ? `${womenMetrics.averageAge} år` : '–'}
               </p>
             </div>
-
             <div className='rounded-xl border border-white/10 bg-white/5 p-3.5'>
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Akademiandel</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>{womenMetrics.academySharePct}%</p>
             </div>
-
             <div className='rounded-xl border border-white/10 bg-white/5 p-3.5'>
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Snittkontrakt kvar</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>
                 {womenMetrics.avgContractRemainingYears !== null ? `${womenMetrics.avgContractRemainingYears} år` : '–'}
               </p>
             </div>
-
             <div className='rounded-xl border border-white/10 bg-white/5 p-3.5'>
               <p className='text-[11px] font-semibold tracking-wide text-zinc-400 uppercase'>Uppsk. värde</p>
               <p className='mt-1 text-lg font-bold text-white tabular-nums'>{formatEurMillions(womenMarketValueSum)}</p>
             </div>
           </div>
 
-          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
+          <div className='mb-5 grid gap-3 sm:grid-cols-3'>
             {womenNationalityRows.map((row) => (
               <div key={row.label} className='rounded-xl border border-white/10 bg-white/5 p-4'>
                 <div className='flex items-center justify-between gap-2'>
@@ -177,6 +206,32 @@ export default function TrupperPage() {
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className='mb-6 grid gap-3 sm:grid-cols-3'>
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-semibold text-zinc-300'>Snitt signering (≤21 år)</p>
+              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                {womenYouth.signingTermAvgYears !== null ? `${womenYouth.signingTermAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {womenYouth.signingTermSampleSize} avtal</p>
+            </div>
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-semibold text-zinc-300'>Kvar på unga (≤21 år)</p>
+              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                {womenYouth.remainingAvgYears !== null ? `${womenYouth.remainingAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
+                {womenYouth.expiringWithin12Months} ≤ 12 mån (n = {womenYouth.remainingSampleSize})
+              </p>
+            </div>
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-semibold text-zinc-300'>Akademi kvar i snitt</p>
+              <p className='mt-1.5 text-xl font-bold text-white tabular-nums'>
+                {womenYouth.academyRemainingAvgYears !== null ? `${womenYouth.academyRemainingAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>n = {womenYouth.academyRemainingSampleSize} spelare</p>
+            </div>
           </div>
 
           <SquadTable players={aikWomenSquad} referenceDateIso={referenceDateIso} showFinancials={false} defaultGroupByPosition />

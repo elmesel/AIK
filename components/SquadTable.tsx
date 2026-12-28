@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { PositionRole, SquadPlayer } from '@/data/squad';
+import { monthsRemainingIso } from '@/lib/squadMetrics';
 import { NationalityBadges } from './CountryFlag';
 
 type SortKey = 'position' | 'contractUntil' | 'marketValueEur' | 'name';
@@ -165,7 +166,8 @@ export function SquadTable({ players, referenceDateIso, showFinancials = true, d
             <tbody className='divide-y divide-white/10'>
               {rows.map((p) => {
                 const age = calcAge(p.birthDate, referenceDateIso);
-                const expiringSoon = p.contractUntil?.startsWith('2026') || p.contractUntil?.startsWith('2027');
+                const monthsLeft = monthsRemainingIso(referenceDateIso, p.contractUntil);
+                const expiringSoon = monthsLeft !== null && monthsLeft <= 18;
 
                 return (
                   <tr key={p.id} className='hover:bg-white/3'>
