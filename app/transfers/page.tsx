@@ -19,14 +19,72 @@ function formatMsek(value: number | null): string {
   })} MSEK`;
 }
 
+function calculateContractRisk(
+  squad: readonly unknown[],
+  referenceDateIso: string,
+): {
+  atRiskCount: number | null;
+  sampleSize: number;
+  totalPlayers: number;
+} {
+  const totalPlayers = squad.length;
+  const refDate = new Date(referenceDateIso);
+  if (Number.isNaN(refDate.getTime())) {
+    return { atRiskCount: null, sampleSize: 0, totalPlayers };
+  }
+
+  const horizonMs = 365 * 24 * 60 * 60 * 1000;
+  let sampleSize = 0;
+  let atRiskCount = 0;
+
+  for (const player of squad) {
+    if (!player || typeof player !== 'object') continue;
+    const record = player as Record<string, unknown>;
+    const rawContract = record.contractUntil ?? record.contractEnd ?? record.contractExpires ?? record.contractYear ?? null;
+
+    if (rawContract === null || rawContract === undefined) continue;
+
+    let endDate: Date | null = null;
+    if (typeof rawContract === 'number' && Number.isFinite(rawContract)) {
+      endDate = new Date(Date.UTC(rawContract, 11, 31));
+    } else if (typeof rawContract === 'string') {
+      const parsed = new Date(rawContract);
+      if (!Number.isNaN(parsed.getTime())) {
+        endDate = parsed;
+      } else if (/^\d{4}$/.test(rawContract.trim())) {
+        endDate = new Date(Date.UTC(Number(rawContract.trim()), 11, 31));
+      }
+    }
+
+    if (!endDate) continue;
+    sampleSize += 1;
+    if (endDate.getTime() - refDate.getTime() <= horizonMs) {
+      atRiskCount += 1;
+    }
+  }
+
+  if (sampleSize === 0) {
+    return { atRiskCount: null, sampleSize: 0, totalPlayers };
+  }
+
+  return { atRiskCount, sampleSize, totalPlayers };
+}
+
 export default function TransfersPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
+  const menContractRisk = calculateContractRisk(aikMenSquad, menMetrics.referenceDateIso);
 
   const latestSummary = annualTransferSummaries[annualTransferSummaries.length - 1] ?? null;
   const latestNet = latestSummary?.netMsek ?? null;
 
   const sortedTransfers = [...transferRecords].sort((a, b) => b.date.localeCompare(a.date));
+
+  const latestNetLabel = latestSummary
+    ? latestSummary.status === 'Pågående'
+      ? `${latestSummary.year} (Q1–Q3 underlag)`
+      : `${latestSummary.year} (helår)`
+    : 'Saknar period';
 
   return (
     <main className='min-h-screen'>
@@ -52,16 +110,18 @@ export default function TransfersPage() {
             <p className={`mt-2 text-2xl font-bold tabular-nums ${latestNet !== null && latestNet >= 0 ? 'text-accent' : 'text-rose-400'}`}>
               {latestNet !== null ? `${latestNet >= 0 ? '+' : ''}${formatMsek(latestNet)}` : '–'}
             </p>
-            <p className='mt-1 text-xs text-white/60'>
-              {latestSummary ? `${latestSummary.year}${latestSummary.status === 'Pågående' ? ' (Q1–Q3 pågående)' : ' (helår)'}` : 'Saknar period'}
-            </p>
+            <p className='mt-1 text-xs text-white/60'>{latestNetLabel}</p>
           </div>
 
           <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
-            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Akademiandel (herr)</p>
-            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{menMetrics.academySharePct}%</p>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Kontraktsrisk &lt; 12 mån (herr)</p>
+            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>
+              {menContractRisk.atRiskCount !== null ? `${menContractRisk.atRiskCount} spelare` : '–'}
+            </p>
             <p className='mt-1 text-xs text-white/60'>
-              {menMetrics.academyCount} av {menMetrics.totalPlayers} spelare
+              {menContractRisk.sampleSize > 0
+                ? `Baserat på ${menContractRisk.sampleSize} av ${menContractRisk.totalPlayers} spelare`
+                : 'Kontraktsdatum saknas i underlaget'}
             </p>
           </div>
 
@@ -230,9 +290,9 @@ export default function TransfersPage() {
         <footer className='rounded-xl border border-white/10 bg-anthracite p-5 text-xs leading-relaxed text-white/70'>
           <p className='font-semibold text-accent'>Metod &amp; regelverk</p>
           <p className='mt-1'>
-            Beräknat per {menMetrics.referenceDateIso}. Årsserierna avser AIK Fotboll AB (2013–2025 helår; 2026 ackumulerat Q1–Q3). Spelare som saknar
-            datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18 år gäller svenska regler om max 3 års kontraktslängd samt
-            FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med EU/EES-undantag från 16 års ålder).
+            Beräknat per {menMetrics.referenceDateIso}. Årsserierna avser AIK Fotboll AB (2013–2025 helår; senaste rapportunderlag för 2026: Q1–Q3).
+            Spelare som saknar datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18 år gäller svenska regler om max 3 års
+            kontraktslängd samt FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med EU/EES-undantag från 16 års ålder).
           </p>
         </footer>
       </div>
