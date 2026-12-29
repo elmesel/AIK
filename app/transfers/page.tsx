@@ -1,15 +1,9 @@
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '../../data/squad';
-import { annualTransferSummaries, transferRecords, type FeeSourceType, type TransferRecord } from '../../data/transferHistory';
+import { annualTransferSummaries, transferRecords } from '../../data/transferHistory';
 import { calculateSquadMetrics, calculateYouthContractMetrics } from '../../lib/squadMetrics';
 import { TransferHistorySection } from '../../components/TransferHistorySection';
-
-const SOURCE_LABELS: Record<FeeSourceType, string> = {
-  official_report: 'Årsredovisning',
-  press_release: 'Pressmeddelande',
-  estimate: 'Uppskattning',
-  undisclosed: 'Ej officiell',
-};
+import { TransfersTableSection } from '../../components/TransfersTableSection';
 
 function formatMsek(value: number | null): string {
   if (value === null) return '–';
@@ -68,84 +62,6 @@ function calculateContractRisk(
   }
 
   return { atRiskCount, sampleSize, totalPlayers };
-}
-
-function TransfersTableSection({ title, badgeVariant, transfers }: { title: string; badgeVariant: 'men' | 'women'; transfers: TransferRecord[] }) {
-  const inCount = transfers.filter((t) => t.direction === 'in').length;
-  const outCount = transfers.filter((t) => t.direction === 'out').length;
-  const verifiedCount = transfers.filter((t) => t.feeSourceType === 'official_report' || t.feeSourceType === 'press_release').length;
-  const undisclosedCount = transfers.filter((t) => t.feeSourceType === 'undisclosed' || t.feeMsek === null).length;
-
-  return (
-    <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
-      <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex flex-wrap items-center gap-3'>
-          <span
-            className={
-              badgeVariant === 'men'
-                ? 'rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'
-                : 'rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'
-            }
-          >
-            {title}
-          </span>
-          <span className='text-sm text-zinc-400'>{transfers.length} registrerade affärer</span>
-        </div>
-
-        {transfers.length > 0 && (
-          <div className='flex flex-wrap items-center gap-2 text-xs tabular-nums'>
-            <span className='rounded-full bg-white/10 px-3 py-1 text-zinc-200'>{inCount} in</span>
-            <span className='rounded-full bg-[#ffdf00]/15 px-3 py-1 text-[#ffdf00]'>{outCount} ut</span>
-            <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-300'>{verifiedCount} verifierade källor</span>
-            {undisclosedCount > 0 && (
-              <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-400'>{undisclosedCount} ej officiellt belopp</span>
-            )}
-          </div>
-        )}
-      </div>
-
-      {transfers.length === 0 ? (
-        <div className='rounded-xl border border-white/10 bg-white/5 p-5 text-sm text-zinc-400'>Inga enskilda övergångar registrerade ännu.</div>
-      ) : (
-        <div className='overflow-x-auto'>
-          <table className='w-full text-left text-sm'>
-            <thead className='border-b border-white/10 text-xs uppercase text-zinc-400'>
-              <tr>
-                <th className='py-3 pr-4 font-medium'>Datum</th>
-                <th className='py-3 pr-4 font-medium'>Spelare</th>
-                <th className='py-3 pr-4 font-medium'>Riktning</th>
-                <th className='py-3 pr-4 font-medium'>Klubb</th>
-                <th className='py-3 pr-4 font-medium'>Belopp</th>
-                <th className='py-3 font-medium'>Källtyp</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-white/10'>
-              {transfers.map((t) => (
-                <tr key={t.id}>
-                  <td className='py-3 pr-4 text-zinc-300'>{t.date}</td>
-                  <td className='py-3 pr-4 font-medium text-white'>{t.playerName}</td>
-                  <td className='py-3 pr-4'>
-                    <span
-                      className={
-                        t.direction === 'out'
-                          ? 'rounded-full bg-[#ffdf00]/15 px-2.5 py-0.5 text-xs font-semibold text-[#ffdf00]'
-                          : 'rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-zinc-200'
-                      }
-                    >
-                      {t.direction === 'out' ? 'Ut' : 'In'}
-                    </span>
-                  </td>
-                  <td className='py-3 pr-4 text-zinc-300'>{t.counterpartyClub}</td>
-                  <td className='py-3 pr-4 text-zinc-200'>{formatMsek(t.feeMsek)}</td>
-                  <td className='py-3 text-xs text-zinc-400'>{SOURCE_LABELS[t.feeSourceType]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
 }
 
 export default function TransfersPage() {
@@ -326,8 +242,20 @@ export default function TransfersPage() {
         <TransferHistorySection summaries={annualTransferSummaries} />
 
         {/* Enskilda övergångar uppdelade på herr och dam */}
-        <TransfersTableSection title='Övergångar in / ut – Herr' badgeVariant='men' transfers={menTransfers} />
-        <TransfersTableSection title='Övergångar in / ut – Dam' badgeVariant='women' transfers={womenTransfers} />
+        <TransfersTableSection
+          title='Övergångar in / ut – Herr'
+          subtitle='Kurerat urval av de mest relevanta affärerna (2024–2026) · belopp är uppskattningar'
+          badgeVariant='men'
+          transfers={menTransfers}
+          initialLimit={8}
+        />
+        <TransfersTableSection
+          title='Övergångar in / ut – Dam'
+          subtitle='Kurerat urval av de mest relevanta affärerna (2024–2026) · övergångssummor är ej officiella'
+          badgeVariant='women'
+          transfers={womenTransfers}
+          initialLimit={8}
+        />
 
         {/* Bryggkort tillbaka till /ekonomi */}
         <section className='flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:flex-row sm:items-center sm:px-8'>
@@ -348,8 +276,10 @@ export default function TransfersPage() {
           <p className='font-semibold text-accent'>Metod &amp; regelverk</p>
           <p className='mt-1'>
             Beräknat per {menMetrics.referenceDateIso}. Årsserierna avser AIK Fotboll AB (2013–2025 helår; senaste rapportunderlag för 2026: Q1–Q3).
-            Spelare som saknar datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18 år gäller svenska regler om max 3 års
-            kontraktslängd samt FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med EU/EES-undantag från 16 års ålder).
+            Tabellerna för enskilda övergångar visar ett kurerat urval av de mest relevanta affärerna 2024–2026 (exkl. samtliga lån,
+            akademiuppflyttningar och kontraktsavslut); herrbelopp är uppskattade bruttosummor och dambelopp saknar officiell redovisning. Spelare som
+            saknar datum exkluderas automatiskt ur respektive snitt. För unga spelare under 18 år gäller svenska regler om max 3 års kontraktslängd
+            samt FIFA:s artikel 19 som begränsar internationella övergångar för minderåriga (med EU/EES-undantag från 16 års ålder).
           </p>
         </footer>
       </div>
