@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '../../data/squad';
-import { annualTransferSummaries, transferRecords, type FeeSourceType } from '../../data/transferHistory';
+import { annualTransferSummaries, transferRecords, type FeeSourceType, type TransferRecord } from '../../data/transferHistory';
 import { calculateSquadMetrics, calculateYouthContractMetrics } from '../../lib/squadMetrics';
 import { TransferHistorySection } from '../../components/TransferHistorySection';
 
@@ -70,6 +70,84 @@ function calculateContractRisk(
   return { atRiskCount, sampleSize, totalPlayers };
 }
 
+function TransfersTableSection({ title, badgeVariant, transfers }: { title: string; badgeVariant: 'men' | 'women'; transfers: TransferRecord[] }) {
+  const inCount = transfers.filter((t) => t.direction === 'in').length;
+  const outCount = transfers.filter((t) => t.direction === 'out').length;
+  const verifiedCount = transfers.filter((t) => t.feeSourceType === 'official_report' || t.feeSourceType === 'press_release').length;
+  const undisclosedCount = transfers.filter((t) => t.feeSourceType === 'undisclosed' || t.feeMsek === null).length;
+
+  return (
+    <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
+      <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
+        <div className='flex flex-wrap items-center gap-3'>
+          <span
+            className={
+              badgeVariant === 'men'
+                ? 'rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'
+                : 'rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'
+            }
+          >
+            {title}
+          </span>
+          <span className='text-sm text-zinc-400'>{transfers.length} registrerade affärer</span>
+        </div>
+
+        {transfers.length > 0 && (
+          <div className='flex flex-wrap items-center gap-2 text-xs tabular-nums'>
+            <span className='rounded-full bg-white/10 px-3 py-1 text-zinc-200'>{inCount} in</span>
+            <span className='rounded-full bg-[#ffdf00]/15 px-3 py-1 text-[#ffdf00]'>{outCount} ut</span>
+            <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-300'>{verifiedCount} verifierade källor</span>
+            {undisclosedCount > 0 && (
+              <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-400'>{undisclosedCount} ej officiellt belopp</span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {transfers.length === 0 ? (
+        <div className='rounded-xl border border-white/10 bg-white/5 p-5 text-sm text-zinc-400'>Inga enskilda övergångar registrerade ännu.</div>
+      ) : (
+        <div className='overflow-x-auto'>
+          <table className='w-full text-left text-sm'>
+            <thead className='border-b border-white/10 text-xs uppercase text-zinc-400'>
+              <tr>
+                <th className='py-3 pr-4 font-medium'>Datum</th>
+                <th className='py-3 pr-4 font-medium'>Spelare</th>
+                <th className='py-3 pr-4 font-medium'>Riktning</th>
+                <th className='py-3 pr-4 font-medium'>Klubb</th>
+                <th className='py-3 pr-4 font-medium'>Belopp</th>
+                <th className='py-3 font-medium'>Källtyp</th>
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-white/10'>
+              {transfers.map((t) => (
+                <tr key={t.id}>
+                  <td className='py-3 pr-4 text-zinc-300'>{t.date}</td>
+                  <td className='py-3 pr-4 font-medium text-white'>{t.playerName}</td>
+                  <td className='py-3 pr-4'>
+                    <span
+                      className={
+                        t.direction === 'out'
+                          ? 'rounded-full bg-[#ffdf00]/15 px-2.5 py-0.5 text-xs font-semibold text-[#ffdf00]'
+                          : 'rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-zinc-200'
+                      }
+                    >
+                      {t.direction === 'out' ? 'Ut' : 'In'}
+                    </span>
+                  </td>
+                  <td className='py-3 pr-4 text-zinc-300'>{t.counterpartyClub}</td>
+                  <td className='py-3 pr-4 text-zinc-200'>{formatMsek(t.feeMsek)}</td>
+                  <td className='py-3 text-xs text-zinc-400'>{SOURCE_LABELS[t.feeSourceType]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function TransfersPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
@@ -82,10 +160,9 @@ export default function TransfersPage() {
   const latestNet = latestSummary?.netMsek ?? null;
 
   const sortedTransfers = [...transferRecords].sort((a, b) => b.date.localeCompare(a.date));
-  const transfersInCount = sortedTransfers.filter((t) => t.direction === 'in').length;
-  const transfersOutCount = sortedTransfers.filter((t) => t.direction === 'out').length;
+  const menTransfers = sortedTransfers.filter((t) => t.squad === 'Herr');
+  const womenTransfers = sortedTransfers.filter((t) => t.squad === 'Dam');
   const verifiedSourcesCount = sortedTransfers.filter((t) => t.feeSourceType === 'official_report' || t.feeSourceType === 'press_release').length;
-  const undisclosedCount = sortedTransfers.filter((t) => t.feeSourceType === 'undisclosed' || t.feeMsek === null).length;
 
   const latestNetLabel = latestSummary
     ? latestSummary.status === 'Pågående'
@@ -248,70 +325,9 @@ export default function TransfersPage() {
         {/* Transfernetto per år (Graf + Tabell med Visa alla) */}
         <TransferHistorySection summaries={annualTransferSummaries} />
 
-        {/* Enskilda övergångar */}
-        <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
-          <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
-            <div className='flex flex-wrap items-center gap-3'>
-              <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Övergångar in / ut</span>
-              <span className='text-sm text-zinc-400'>{sortedTransfers.length} registrerade affärer</span>
-            </div>
-            {sortedTransfers.length > 0 && (
-              <div className='flex flex-wrap items-center gap-2 text-xs tabular-nums'>
-                <span className='rounded-full bg-white/10 px-3 py-1 text-zinc-200'>{transfersInCount} in</span>
-                <span className='rounded-full bg-[#ffdf00]/15 px-3 py-1 text-[#ffdf00]'>{transfersOutCount} ut</span>
-                <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-300'>
-                  {verifiedSourcesCount} verifierade källor
-                </span>
-                {undisclosedCount > 0 && (
-                  <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-400'>
-                    {undisclosedCount} ej officiellt belopp
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          {sortedTransfers.length === 0 ? (
-            <div className='rounded-xl border border-white/10 bg-white/5 p-5 text-sm text-zinc-400'>Inga enskilda övergångar registrerade ännu.</div>
-          ) : (
-            <div className='overflow-x-auto'>
-              <table className='w-full text-left text-sm'>
-                <thead className='border-b border-white/10 text-xs uppercase text-zinc-400'>
-                  <tr>
-                    <th className='py-3 pr-4 font-medium'>Datum</th>
-                    <th className='py-3 pr-4 font-medium'>Spelare</th>
-                    <th className='py-3 pr-4 font-medium'>Riktning</th>
-                    <th className='py-3 pr-4 font-medium'>Klubb</th>
-                    <th className='py-3 pr-4 font-medium'>Belopp</th>
-                    <th className='py-3 font-medium'>Källtyp</th>
-                  </tr>
-                </thead>
-                <tbody className='divide-y divide-white/10'>
-                  {sortedTransfers.map((t) => (
-                    <tr key={t.id}>
-                      <td className='py-3 pr-4 text-zinc-300'>{t.date}</td>
-                      <td className='py-3 pr-4 font-medium text-white'>{t.playerName}</td>
-                      <td className='py-3 pr-4'>
-                        <span
-                          className={
-                            t.direction === 'out'
-                              ? 'rounded-full bg-[#ffdf00]/15 px-2.5 py-0.5 text-xs font-semibold text-[#ffdf00]'
-                              : 'rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-zinc-200'
-                          }
-                        >
-                          {t.direction === 'out' ? 'Ut' : 'In'}
-                        </span>
-                      </td>
-                      <td className='py-3 pr-4 text-zinc-300'>{t.counterpartyClub}</td>
-                      <td className='py-3 pr-4 text-zinc-200'>{formatMsek(t.feeMsek)}</td>
-                      <td className='py-3 text-xs text-zinc-400'>{SOURCE_LABELS[t.feeSourceType]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        {/* Enskilda övergångar uppdelade på herr och dam */}
+        <TransfersTableSection title='Övergångar in / ut – Herr' badgeVariant='men' transfers={menTransfers} />
+        <TransfersTableSection title='Övergångar in / ut – Dam' badgeVariant='women' transfers={womenTransfers} />
 
         {/* Bryggkort tillbaka till /ekonomi */}
         <section className='flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-anthracite p-6 text-white shadow-sm sm:flex-row sm:items-center sm:px-8'>
