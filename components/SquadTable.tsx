@@ -11,6 +11,9 @@ const POSITIONS: PositionRole[] = ['Målvakt', 'Försvarare', 'Mittfältare', 'A
 
 function formatEur(value: number | null | undefined): string {
   if (value == null) return '–';
+  if (value < 100_000) {
+    return `${Math.round(value / 1_000).toLocaleString('sv-SE')} k€`;
+  }
   return `${(value / 1_000_000).toLocaleString('sv-SE', {
     minimumFractionDigits: value < 1_000_000 ? 2 : 1,
     maximumFractionDigits: 2,
@@ -32,10 +35,17 @@ interface SquadTableProps {
   players: SquadPlayer[];
   referenceDateIso: string;
   showFinancials?: boolean;
+  financialsLabel?: string;
   defaultGroupByPosition?: boolean;
 }
 
-export function SquadTable({ players, referenceDateIso, showFinancials = true, defaultGroupByPosition = true }: SquadTableProps) {
+export function SquadTable({
+  players,
+  referenceDateIso,
+  showFinancials = true,
+  financialsLabel = 'Uppsk. värde',
+  defaultGroupByPosition = true,
+}: SquadTableProps) {
   const [selectedPosition, setSelectedPosition] = useState<'Alla' | PositionRole>('Alla');
   const [onlyAcademy, setOnlyAcademy] = useState(false);
   const [groupByPosition, setGroupByPosition] = useState(defaultGroupByPosition);
@@ -159,7 +169,7 @@ export function SquadTable({ players, referenceDateIso, showFinancials = true, d
                 {!role && <th className='px-4 py-2.5 font-medium'>Lagdel</th>}
                 <th className='px-4 py-2.5 font-medium'>Ålder</th>
                 <th className='px-4 py-2.5 font-medium'>Kontrakt till</th>
-                {showFinancials && <th className='px-4 py-2.5 font-medium'>Uppsk. värde</th>}
+                {showFinancials && <th className='px-4 py-2.5 font-medium'>{financialsLabel}</th>}
                 <th className='px-4 py-2.5 font-medium'>Status / Källa</th>
               </tr>
             </thead>

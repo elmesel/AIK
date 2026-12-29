@@ -17,6 +17,7 @@ const COUNTRY_TO_CODE: Record<string, string> = {
   Colombia: 'CO',
   Senegal: 'SN',
   Liberia: 'LR',
+  Somalia: 'SO',
   Iran: 'IR',
   Albania: 'AL',
   Poland: 'PL',
@@ -163,6 +164,13 @@ function renderFlagSvg(code: string): ReactNode {
           <rect y='1.8' width='19' height='1.8' fill='#FFFFFF' />
           <rect y='5.4' width='19' height='1.8' fill='#FFFFFF' />
           <rect width='5' height='5.4' fill='#002868' />
+        </svg>
+      );
+    case 'SO':
+      return (
+        <svg viewBox='0 0 18 12' className='h-3.5 w-5 rounded-xs border border-white/15' aria-hidden='true'>
+          <rect width='18' height='12' fill='#4189DD' />
+          <polygon points='9,2.2 10.1,5.3 13.4,5.3 10.7,7.2 11.7,10.3 9,8.4 6.3,10.3 7.3,7.2 4.6,5.3 7.9,5.3' fill='#FFFFFF' />
         </svg>
       );
     case 'TN':

@@ -29,8 +29,6 @@ export default function TrupperPage() {
 
   const menMarketValueSum = aikMenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
   const womenMarketValueSum = aikWomenSquad.reduce((sum, p) => sum + (p.marketValueEur ?? 0), 0);
-  const menLoansCount = aikMenSquad.filter((p) => p.status === 'on_loan').length;
-  const womenLoansCount = aikWomenSquad.filter((p) => p.status === 'on_loan').length;
 
   const menNationalityRows = [menNationalityContracts.swedenOnly, menNationalityContracts.dualWithSweden, menNationalityContracts.nonSwedish];
   const womenNationalityRows = [womenNationalityContracts.swedenOnly, womenNationalityContracts.dualWithSweden, womenNationalityContracts.nonSwedish];
@@ -63,16 +61,24 @@ export default function TrupperPage() {
           </div>
 
           <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
-            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Uppsk. truppvärde (herr)</p>
-            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{formatEurMillions(menMarketValueSum)}</p>
-            <p className='mt-1 text-xs text-white/60'>Ej officiellt · {menLoansCount} utlånade</p>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Uppsk. truppvärde</p>
+            <div className='mt-2 space-y-1 text-sm tabular-nums'>
+              <div className='flex items-baseline justify-between gap-2'>
+                <span className='text-xs text-white/70'>Herr (TM)</span>
+                <span className='text-lg font-bold text-white'>{formatEurMillions(menMarketValueSum)}</span>
+              </div>
+              <div className='flex items-baseline justify-between gap-2'>
+                <span className='text-xs text-white/70'>Dam (SD)</span>
+                <span className='text-lg font-bold text-white'>{formatEurMillions(womenMarketValueSum)}</span>
+              </div>
+            </div>
           </div>
 
           <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
             <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Damtruppen</p>
             <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{womenMetrics.totalPlayers} spelare</p>
             <p className='mt-1 text-xs text-white/60'>
-              {womenLoansCount} utlånad · {womenMetrics.academySharePct}% akademi
+              Snittålder {womenMetrics.averageAge !== null ? `${womenMetrics.averageAge} år` : '–'} · {womenMetrics.academySharePct}% akademi
             </p>
           </div>
         </section>
@@ -278,7 +284,13 @@ export default function TrupperPage() {
             </div>
           </div>
 
-          <SquadTable players={aikWomenSquad} referenceDateIso={referenceDateIso} showFinancials={false} defaultGroupByPosition />
+          <SquadTable
+            players={aikWomenSquad}
+            referenceDateIso={referenceDateIso}
+            showFinancials={true}
+            financialsLabel='Uppsk. värde (Soccerdonna)'
+            defaultGroupByPosition
+          />
         </section>
 
         {/* Bryggkort till /transfers och /ekonomi */}
