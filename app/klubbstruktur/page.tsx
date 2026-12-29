@@ -1,7 +1,17 @@
+import type { Metadata } from 'next';
 import ClubChart from '@/components/ClubChart';
 import StatsSummary from '@/components/StatsSummary';
 import Timeline from '@/components/Timeline';
 import { timelineEvents } from '@/data/timelineEvents';
+
+export const metadata: Metadata = {
+  title: 'Klubbstruktur AIK Fotboll',
+  description: 'Ansvarskedjan i herrlaget följt av betydande ledarförändringar och tillsättningar 2021–2026.',
+  openGraph: {
+    title: 'Klubbstruktur AIK Fotboll',
+    description: 'Ansvarskedjan i herrlaget följt av betydande ledarförändringar och tillsättningar 2021–2026.',
+  },
+};
 
 export default function Home() {
   return (
@@ -9,7 +19,7 @@ export default function Home() {
       <div className='mx-auto max-w-6xl px-6 py-12 sm:py-16'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
           <div>
-            <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Ledarstruktur AIK Fotboll</h1>
+            <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Klubbstruktur AIK Fotboll</h1>
             <p className='mt-4 max-w-2xl text-lg text-muted'>
               Ansvarskedjan i herrlaget följt av betydande ledarförändringar och tillsättningar 2021–2026.
             </p>
