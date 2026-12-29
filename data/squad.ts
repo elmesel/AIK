@@ -778,7 +778,7 @@ export const aikWomenSquad: SquadPlayer[] = [
     marketValueEur: 55_000,
     previousClub: 'Jonsereds IF',
     status: 'active',
-    sourceNote: 'AIK Fotboll (förlängning till 2026-12-31, publ. 2026-01-19) · Soccerdonna (ej officiellt värde)',
+    sourceNote: 'AIK Fotboll (förlängning till 2028-12-31, publ. 2026-12-07) · Soccerdonna (ej officiellt värde)',
   },
 
   // Anfallare
