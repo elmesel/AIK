@@ -265,8 +265,9 @@ export const timelineEvents: TimelineEvent[] = [
     id: 'sport-2024-1',
     year: 2024,
     date: '2024-01-01',
-    title: 'Herish Sadi ny chefsscout för herrlaget',
-    summary: 'Herish Sadi tillträder rollen som Chief Scout (chefsscout) för herrlaget i AIK Fotbolls scoutingorganisation.',
+    title: 'Herish Sadi scouting- och rekryteringsansvarig för akademin',
+    summary:
+      'Herish Sadi lämnar damlaget och flickakademin för att ansvara för scouting och rekrytering i flick- och pojkakademin (chefsscout fr.o.m. februari 2026).',
     category: 'Sportslig ledning',
     type: 'appointment',
   },
@@ -327,5 +328,15 @@ export const timelineEvents: TimelineEvent[] = [
       'Tidigare lagkaptenen Alexander Milošević återvänder till AIK Fotboll i en ny roll med ansvar för scouting och rekrytering på akademisidan.',
     category: 'Sportslig ledning',
     type: 'appointment',
+  },
+  {
+    id: 'sport-2026-3',
+    year: 2026,
+    date: '2026-12-28',
+    title: 'Herish Sadi lämnar rollen som chefsscout',
+    summary:
+      'AIK Fotboll och chefsscouten Herish Sadi går skilda vägar i samförstånd efter omkring tio år i klubben i roller som bland annat ungdomstränare, damsportchef och akademirekrytering.',
+    category: 'Sportslig ledning',
+    type: 'departure',
   },
 ];
