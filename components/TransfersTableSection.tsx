@@ -225,7 +225,7 @@ export function TransfersTableSection({
                           formatMsek(t.feeMsek)
                         )}
                       </td>
-                      <td className='py-3 text-xs text-zinc-400'>{isUndisclosed ? '–' : SOURCE_LABELS[t.feeSourceType]}</td>{' '}
+                      <td className='py-3 text-xs text-zinc-400'>{isUndisclosed ? '–' : SOURCE_LABELS[t.feeSourceType]}</td>
                     </tr>
                   );
                 })}

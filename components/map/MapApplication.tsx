@@ -1,16 +1,15 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import MarkerClusterGroup from 'react-leaflet-cluster';
-import L, { type Map as LeafletMap } from 'leaflet';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import L, { type Layer, type LayerGroup, type Map as LeafletMap } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FiChevronDown } from 'react-icons/fi';
 import { IoCloseOutline } from 'react-icons/io5';
 import { type AIKMapPlayer } from '@/data/AIK-Data';
 import { AIKLandmarks, type AIKLandmark } from '@/data/AIKLandmarks';
-import FlyToMarker from './FlyToMarker';
 import './styles.css';
 
 interface MapApplicationProps {
@@ -20,6 +19,14 @@ interface MapApplicationProps {
 interface MarkerClusterLike {
   getChildCount: () => number;
 }
+
+interface MarkerClusterGroupLayer extends LayerGroup {
+  addLayers: (layers: Layer[]) => void;
+}
+
+type LeafletWithCluster = typeof L & {
+  markerClusterGroup: (options?: Record<string, unknown>) => MarkerClusterGroupLayer;
+};
 
 const DEFAULT_CENTER: [number, number] = [55.355, 15.035];
 const DEFAULT_ZOOM = 5;
@@ -31,6 +38,10 @@ const ROLE_FILTERS = ['Alla', 'Målvakt', 'Försvarare', 'Mittfältare', 'Anfall
 const STRAWBERRY_ARENA_COORDS: [number, number] = [59.3728, 18.0005];
 const SKYTTEHOLMS_IP_COORDS: [number, number] = [59.3595, 17.9919];
 const BIBLIOTEKSGATAN_8_COORDS: [number, number] = [59.3338, 18.0731];
+
+function escapeHtml(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
 
 function getInitials(name: string): string {
   return name
@@ -90,7 +101,11 @@ export default function MapApplication({ players }: MapApplicationProps) {
   const [activePlayer, setActivePlayer] = useState<AIKMapPlayer | null>(null);
   const [activeLandmark, setActiveLandmark] = useState<AIKLandmark | null>(null);
   const [savedZoom, setSavedZoom] = useState<number>(DEFAULT_ZOOM);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletMap | null>(null);
+  const landmarksLayerRef = useRef<LayerGroup | null>(null);
+  const playersClusterRef = useRef<MarkerClusterGroupLayer | null>(null);
 
   const filteredPlayers = useMemo(() => {
     return players.filter((player) => {
@@ -104,28 +119,6 @@ export default function MapApplication({ players }: MapApplicationProps) {
   const youthCount = useMemo(() => filteredPlayers.filter((player) => player.youthPlayer).length, [filteredPlayers]);
   const mensCount = useMemo(() => filteredPlayers.filter((player) => player.squad === 'Herr').length, [filteredPlayers]);
   const womensCount = useMemo(() => filteredPlayers.filter((player) => player.squad === 'Dam').length, [filteredPlayers]);
-
-  const createPlayerIcon = (player: AIKMapPlayer, index: number) => {
-    const youthClass = player.youthPlayer ? 'AIK-pin-marker--youth' : '';
-
-    if (player.imageUrl) {
-      return new L.Icon({
-        iconUrl: player.imageUrl,
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-        className: `AIK-player-marker ${youthClass}`.trim(),
-      });
-    }
-
-    const toneClass = activePlayer?.id === player.id || index % 2 === 0 ? 'AIK-pin-marker--gold' : 'AIK-pin-marker--dark';
-
-    return L.divIcon({
-      className: `AIK-pin-marker ${toneClass} ${youthClass}`.trim(),
-      html: `<span>${getInitials(player.name)}</span>`,
-      iconSize: [38, 38],
-      iconAnchor: [19, 19],
-    });
-  };
 
   const captureCurrentZoom = () => {
     if (mapRef.current) {
@@ -157,6 +150,177 @@ export default function MapApplication({ players }: MapApplicationProps) {
     setSelectedRole('Alla');
     setOnlyYouthPlayers(false);
   };
+
+  // Initiera ren Leaflet-karta med MarkerClusterGroup och städa bort strikt vid unmount
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    if (!container) return;
+
+    const leafletContainer = container as HTMLDivElement & { _leaflet_id?: number };
+    if (leafletContainer._leaflet_id) {
+      delete leafletContainer._leaflet_id;
+    }
+    container.innerHTML = '';
+
+    const map = L.map(container, {
+      center: DEFAULT_CENTER,
+      zoom: DEFAULT_ZOOM,
+      closePopupOnClick: false,
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map);
+
+    const landmarksLayer = L.layerGroup().addTo(map);
+    const leafletWithCluster = L as LeafletWithCluster;
+    const playersCluster = leafletWithCluster
+      .markerClusterGroup({
+        chunkedLoading: true,
+        maxClusterRadius: 40,
+        showCoverageOnHover: false,
+        iconCreateFunction: (cluster: MarkerClusterLike) => {
+          const count = cluster.getChildCount();
+          const size = count >= 20 ? 46 : count >= 8 ? 42 : 38;
+          const tierClass = count >= 20 ? 'AIK-cluster-shield--large' : count >= 8 ? 'AIK-cluster-shield--medium' : 'AIK-cluster-shield--small';
+
+          return L.divIcon({
+            html: `<div class="AIK-cluster-shield ${tierClass}" style="width:${size}px;height:${size}px;"><span>${count}</span></div>`,
+            className: 'AIK-cluster-wrapper',
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+          });
+        },
+      })
+      .addTo(map);
+
+    mapRef.current = map;
+    landmarksLayerRef.current = landmarksLayer;
+    playersClusterRef.current = playersCluster;
+
+    const timer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 50);
+
+    return () => {
+      window.clearTimeout(timer);
+      try {
+        landmarksLayer.clearLayers();
+        playersCluster.clearLayers();
+        map.remove();
+      } catch {
+        // Ignorera cleanup-fel vid snabb sidnavigering
+      }
+      mapRef.current = null;
+      landmarksLayerRef.current = null;
+      playersClusterRef.current = null;
+      if (leafletContainer._leaflet_id) {
+        delete leafletContainer._leaflet_id;
+      }
+      container.innerHTML = '';
+    };
+  }, []);
+
+  // Uppdatera landmärken
+  useEffect(() => {
+    const layer = landmarksLayerRef.current;
+    if (!layer) return;
+
+    layer.clearLayers();
+
+    AIKLandmarks.forEach((landmark) => {
+      const marker = L.marker(landmark.coordinates, {
+        icon: createLandmarkIcon(landmark.kind),
+      });
+
+      const popupHtml = `
+        <div class="min-w-52.5 p-3.5 text-white">
+          <p class="text-[11px] font-semibold tracking-wide text-[#facc15] uppercase">${escapeHtml(getLandmarkCategoryLabel(landmark.kind))}</p>
+          <h3 class="mt-0.5 text-sm font-bold text-white">${escapeHtml(landmark.name)}</h3>
+          <p class="text-xs text-white/65">${escapeHtml(landmark.subtitle)}</p>
+          <p class="mt-2 text-xs leading-relaxed text-white/80">${escapeHtml(landmark.description)}</p>
+        </div>
+      `;
+
+      marker.bindPopup(popupHtml, { className: 'AIK-popup' });
+      marker.on('click', () => {
+        selectLandmark(landmark);
+      });
+      marker.addTo(layer);
+    });
+  }, []);
+
+  // Uppdatera spelarmarkörer i klustergruppen
+  useEffect(() => {
+    const cluster = playersClusterRef.current;
+    const map = mapRef.current;
+    if (!cluster || !map) return;
+
+    cluster.clearLayers();
+
+    const markers: Layer[] = filteredPlayers.map((player, index) => {
+      const youthClass = player.youthPlayer ? 'AIK-pin-marker--youth' : '';
+      const icon = player.imageUrl
+        ? new L.Icon({
+            iconUrl: player.imageUrl,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20],
+            className: `AIK-player-marker ${youthClass}`.trim(),
+          })
+        : L.divIcon({
+            className:
+              `AIK-pin-marker ${activePlayer?.id === player.id || index % 2 === 0 ? 'AIK-pin-marker--gold' : 'AIK-pin-marker--dark'} ${youthClass}`.trim(),
+            html: `<span>${escapeHtml(getInitials(player.name))}</span>`,
+            iconSize: [38, 38],
+            iconAnchor: [19, 19],
+          });
+
+      const marker = L.marker(player.coordinates, { icon });
+      marker.on('click', () => {
+        captureCurrentZoom();
+        setActiveLandmark(null);
+        setActivePlayer(player);
+        map.flyTo(player.coordinates, PLAYER_ZOOM, { duration: 0.6 });
+      });
+      return marker;
+    });
+
+    cluster.addLayers(markers);
+  }, [filteredPlayers, activePlayer]);
+
+  // Synka aktiv spelares popup
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    map.closePopup();
+    if (!activePlayer) return;
+
+    const badge = activePlayer.youthPlayer
+      ? `<span class="rounded-full border border-[#facc15]/50 bg-[#facc15]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#facc15] uppercase">AIK-ungdom</span>`
+      : '';
+    const contract = activePlayer.contractUntil
+      ? `<p class="mt-0.5 text-[11px] text-white/55">Kontrakt till ${escapeHtml(activePlayer.contractUntil)}</p>`
+      : '';
+    const profileLink = activePlayer.profileUrl
+      ? `<div class="mt-3"><a href="${escapeHtml(activePlayer.profileUrl)}" target="_blank" rel="noreferrer" class="text-xs font-semibold text-[#facc15] underline underline-offset-2">Profil</a></div>`
+      : '';
+
+    const html = `
+      <div class="min-w-55 p-4 text-white">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <p class="text-xs font-semibold text-[#facc15]">${escapeHtml(activePlayer.positionRole)} · ${escapeHtml(activePlayer.squad)}</p>
+          ${badge}
+        </div>
+        <h2 class="mt-0.5 text-base font-bold text-white">${escapeHtml(activePlayer.name)}</h2>
+        <p class="mt-1 text-xs text-white/70">${escapeHtml(String(activePlayer.age))} år · ${escapeHtml(activePlayer.originLabel)}</p>
+        ${contract}
+        ${profileLink}
+      </div>
+    `;
+
+    L.popup({ className: 'AIK-popup', closeButton: true }).setLatLng(activePlayer.coordinates).setContent(html).openOn(map);
+  }, [activePlayer]);
 
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
@@ -220,112 +384,8 @@ export default function MapApplication({ players }: MapApplicationProps) {
           </div>
         </div>
 
-        <div className='relative z-0 isolate h-130 w-full'>
-          <MapContainer center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} closePopupOnClick={false} ref={mapRef} className='h-full w-full'>
-            <TileLayer attribution='&copy; OpenStreetMap contributors' url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' className='dark-tiles' />
-
-            {AIKLandmarks.map((landmark) => (
-              <Marker
-                key={landmark.id}
-                position={landmark.coordinates}
-                icon={createLandmarkIcon(landmark.kind)}
-                eventHandlers={{
-                  click: () => {
-                    selectLandmark(landmark);
-                  },
-                }}
-              >
-                <Popup className='AIK-popup'>
-                  <div className='min-w-52.5 p-3.5 text-white'>
-                    <p className='text-[11px] font-semibold tracking-wide text-[#facc15] uppercase'>{getLandmarkCategoryLabel(landmark.kind)}</p>
-                    <h3 className='mt-0.5 text-sm font-bold text-white'>{landmark.name}</h3>
-                    <p className='text-xs text-white/65'>{landmark.subtitle}</p>
-                    <p className='mt-2 text-xs leading-relaxed text-white/80'>{landmark.description}</p>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-
-            <MarkerClusterGroup
-              chunkedLoading
-              maxClusterRadius={40}
-              showCoverageOnHover={false}
-              iconCreateFunction={(cluster: MarkerClusterLike) => {
-                const count = cluster.getChildCount();
-                const size = count >= 20 ? 46 : count >= 8 ? 42 : 38;
-                const tierClass = count >= 20 ? 'AIK-cluster-shield--large' : count >= 8 ? 'AIK-cluster-shield--medium' : 'AIK-cluster-shield--small';
-
-                return L.divIcon({
-                  html: `<div class="AIK-cluster-shield ${tierClass}" style="width:${size}px;height:${size}px;"><span>${count}</span></div>`,
-                  className: 'AIK-cluster-wrapper',
-                  iconSize: [size, size],
-                  iconAnchor: [size / 2, size / 2],
-                });
-              }}
-            >
-              {filteredPlayers.map((player, index) => (
-                <Marker
-                  key={player.id}
-                  position={player.coordinates}
-                  icon={createPlayerIcon(player, index)}
-                  eventHandlers={{
-                    click: () => {
-                      captureCurrentZoom();
-                      setActiveLandmark(null);
-                      setActivePlayer(player);
-                    },
-                  }}
-                />
-              ))}
-            </MarkerClusterGroup>
-
-            {activePlayer && (
-              <Popup position={activePlayer.coordinates} closeButton={false} className='AIK-popup'>
-                <div className='relative min-w-55 p-4 text-white'>
-                  <button
-                    type='button'
-                    onClick={closeActivePlayer}
-                    aria-label='Stäng spelarkort'
-                    className='absolute top-3 right-3 rounded p-1 text-white/65 transition hover:bg-white/10 hover:text-white'
-                  >
-                    <IoCloseOutline className='text-lg' />
-                  </button>
-
-                  <div className='flex flex-wrap items-center gap-1.5 pr-6'>
-                    <p className='text-xs font-semibold text-[#facc15]'>
-                      {activePlayer.positionRole} · {activePlayer.squad}
-                    </p>
-                    {activePlayer.youthPlayer && (
-                      <span className='rounded-full border border-[#facc15]/50 bg-[#facc15]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#facc15] uppercase'>
-                        AIK-ungdom
-                      </span>
-                    )}
-                  </div>
-
-                  <h2 className='mt-0.5 pr-6 text-base font-bold text-white'>{activePlayer.name}</h2>
-                  <p className='mt-1 text-xs text-white/70'>
-                    {activePlayer.age} år · {activePlayer.originLabel}
-                  </p>
-                  {activePlayer.contractUntil && <p className='mt-0.5 text-[11px] text-white/55'>Kontrakt till {activePlayer.contractUntil}</p>}
-
-                  {activePlayer.profileUrl && (
-                    <div className='mt-3'>
-                      <a
-                        href={activePlayer.profileUrl}
-                        target='_blank'
-                        rel='noreferrer'
-                        className='text-xs font-semibold text-[#facc15] underline underline-offset-2'
-                      >
-                        Profil
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </Popup>
-            )}
-
-            {activePlayer && <FlyToMarker position={activePlayer.coordinates} zoomLevel={PLAYER_ZOOM} />}
-          </MapContainer>
+        <div className='aik-map-dark relative z-0 isolate h-130 w-full'>
+          <div ref={mapContainerRef} className='h-full w-full bg-[#1f2328]' />
         </div>
       </div>
 
@@ -391,6 +451,15 @@ export default function MapApplication({ players }: MapApplicationProps) {
                 Öppna spelarprofil
               </a>
             )}
+
+            <button
+              type='button'
+              onClick={closeActivePlayer}
+              className='inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-white/30 hover:text-white'
+            >
+              <IoCloseOutline className='text-base' />
+              Stäng spelarkort
+            </button>
           </div>
         ) : activeLandmark ? (
           <div className='space-y-4'>
