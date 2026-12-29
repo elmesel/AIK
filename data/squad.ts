@@ -643,7 +643,7 @@ export const aikWomenSquad: SquadPlayer[] = [
     birthDate: '2007-10-06',
     academyProduct: true,
     contractSignedAt: '2026-07-23',
-    contractUntil: null,
+    contractUntil: '2028-12-31',
     contractType: 'promotion',
     marketValueEur: 30_000,
     previousClub: 'Stuvsta IF',

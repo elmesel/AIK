@@ -249,7 +249,7 @@ export default function TransfersPage() {
         {/* Enskilda övergångar uppdelade på herr och dam */}
         <TransfersTableSection
           title='Övergångar in / ut – Herr'
-          subtitle='Kurerat urval av de mest relevanta affärerna (2024–2026) · bruttobelopp är uppskattningar'
+          subtitle='Kurerat urval av de mest relevanta affärerna (2024–2026) · belopp är uppskattningar'
           badgeVariant='men'
           transfers={menTransfers}
           initialLimit={8}

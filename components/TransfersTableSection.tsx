@@ -1,9 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { TransferRecord } from '../data/transferHistory';
+import type { FeeSourceType, TransferDirection, TransferRecord } from '../data/transferHistory';
 
-function formatFeeMsek(value: number | null): string {
+type DirectionFilter = 'all' | TransferDirection;
+type YearFilter = 'all' | string;
+
+const SOURCE_LABELS: Record<FeeSourceType, string> = {
+  official_report: 'Årsredovisning',
+  press_release: 'Pressmeddelande',
+  estimate: 'Uppskattning',
+  undisclosed: 'Ej officiell',
+};
+
+function formatMsek(value: number | null): string {
   if (value === null) return '–';
   return `${value.toLocaleString('sv-SE', {
     minimumFractionDigits: 1,
@@ -11,8 +21,14 @@ function formatFeeMsek(value: number | null): string {
   })} MSEK`;
 }
 
-function getTransferYear(t: TransferRecord): string {
-  return t.date.slice(0, 4);
+function cleanSourceTitle(sourceNote?: string): string | undefined {
+  if (!sourceNote) return undefined;
+  return (
+    sourceNote
+      .replace(/AIK_(Dam_)?Overgangar_2024_2026\.xlsx\s*/i, '')
+      .replace(/^\(|\)$/g, '')
+      .trim() || undefined
+  );
 }
 
 export function TransfersTableSection({
@@ -23,235 +39,212 @@ export function TransfersTableSection({
   initialLimit = 8,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   badgeVariant: 'men' | 'women';
   transfers: TransferRecord[];
   initialLimit?: number;
 }) {
-  const [directionFilter, setDirectionFilter] = useState<'all' | 'in' | 'out'>('all');
-  const [yearFilter, setYearFilter] = useState<string>('all');
   const [showAll, setShowAll] = useState(false);
+  const [directionFilter, setDirectionFilter] = useState<DirectionFilter>('all');
+  const [yearFilter, setYearFilter] = useState<YearFilter>('all');
 
-  const years = useMemo(() => {
-    const unique = Array.from(new Set(transfers.map(getTransferYear)));
-    return unique.sort((a, b) => Number(b) - Number(a));
+  const availableYears = useMemo(() => {
+    const years = Array.from(new Set(transfers.map((t) => t.date.slice(0, 4))));
+    return years.sort((a, b) => b.localeCompare(a));
   }, [transfers]);
+
+  const inCount = transfers.filter((t) => t.direction === 'in').length;
+  const outCount = transfers.filter((t) => t.direction === 'out').length;
+  const verifiedCount = transfers.filter((t) => t.feeSourceType === 'official_report' || t.feeSourceType === 'press_release').length;
+  const undisclosedCount = transfers.filter((t) => t.feeSourceType === 'undisclosed' || t.feeMsek === null).length;
 
   const filteredTransfers = useMemo(() => {
     return transfers.filter((t) => {
-      if (directionFilter !== 'all' && t.direction !== directionFilter) return false;
-      if (yearFilter !== 'all' && getTransferYear(t) !== yearFilter) return false;
-      return true;
+      const matchesDirection = directionFilter === 'all' || t.direction === directionFilter;
+      const matchesYear = yearFilter === 'all' || t.date.startsWith(yearFilter);
+      return matchesDirection && matchesYear;
     });
   }, [transfers, directionFilter, yearFilter]);
 
-  const summary = useMemo(() => {
-    let feeSum = 0;
-    let feeCount = 0;
-    let undisclosedCount = 0;
-    let inCount = 0;
-    let outCount = 0;
-
-    for (const t of filteredTransfers) {
-      if (t.direction === 'in') inCount += 1;
-      if (t.direction === 'out') outCount += 1;
-
-      if (t.feeMsek === null || t.feeSourceType === 'undisclosed') {
-        undisclosedCount += 1;
-      } else {
-        feeSum += t.feeMsek;
-        feeCount += 1;
-      }
-    }
-
-    return {
-      total: filteredTransfers.length,
-      inCount,
-      outCount,
-      feeSum,
-      feeCount,
-      undisclosedCount,
-    };
-  }, [filteredTransfers]);
-
-  const visibleTransfers = showAll ? filteredTransfers : filteredTransfers.slice(0, initialLimit);
   const hasMore = filteredTransfers.length > initialLimit;
-  const hasActiveFilter = directionFilter !== 'all' || yearFilter !== 'all';
+  const visibleTransfers = showAll || !hasMore ? filteredTransfers : filteredTransfers.slice(0, initialLimit);
 
-  const badgeClass = badgeVariant === 'men' ? 'bg-[#ffdf00] text-zinc-950' : 'border border-white/20 bg-white/10 text-white';
+  function handleDirectionChange(next: DirectionFilter) {
+    setDirectionFilter(next);
+    setShowAll(false);
+  }
 
-  const directionLabel = directionFilter === 'all' ? 'Alla riktningar' : directionFilter === 'in' ? 'In' : 'Ut';
-  const yearLabel = yearFilter === 'all' ? 'Alla år' : yearFilter;
+  function handleYearChange(next: YearFilter) {
+    setYearFilter(next);
+    setShowAll(false);
+  }
 
   return (
-    <section className='rounded-2xl border border-white/10 bg-anthracite p-6 text-white shadow-sm'>
-      <div className='flex flex-wrap items-start justify-between gap-4'>
+    <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
+      <div className='mb-5 flex flex-wrap items-start justify-between gap-3'>
         <div>
           <div className='flex flex-wrap items-center gap-3'>
-            <span className={`rounded-full px-3.5 py-1 text-xs font-bold ${badgeClass}`}>{badgeVariant === 'men' ? 'Herr' : 'Dam'}</span>
-            <h2 className='font-display text-xl font-bold text-white'>{title}</h2>
+            <span
+              className={
+                badgeVariant === 'men'
+                  ? 'rounded-full bg-[#ffdf00] px-4 py-1 text-sm font-bold text-zinc-950'
+                  : 'rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'
+              }
+            >
+              {title}
+            </span>
+            <span className='text-sm text-zinc-400'>{transfers.length} registrerade affärer</span>
           </div>
-          <p className='mt-2 text-xs text-zinc-400'>{subtitle}</p>
+          {subtitle && <p className='mt-2 text-xs text-zinc-400'>{subtitle}</p>}
         </div>
 
-        <div className='flex flex-wrap items-center gap-2'>
-          <div className='inline-flex rounded-full border border-white/15 bg-white/5 p-0.5 text-xs'>
+        {transfers.length > 0 && (
+          <div className='flex flex-wrap items-center gap-2 text-xs tabular-nums'>
+            <span className='rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300'>{inCount} in</span>
+            <span className='rounded-full bg-rose-500/15 px-3 py-1 text-rose-300'>{outCount} ut</span>
+            <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-300'>{verifiedCount} verifierade källor</span>
+            {undisclosedCount > 0 && (
+              <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-400'>{undisclosedCount} ej officiellt belopp</span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {transfers.length > 0 && (
+        <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+          {/* Riktningsfilter */}
+          <div className='flex flex-wrap items-center gap-2'>
             {(
               [
-                { id: 'all', label: 'Alla' },
-                { id: 'in', label: 'In' },
-                { id: 'out', label: 'Ut' },
+                { key: 'all', label: `Alla (${transfers.length})` },
+                { key: 'in', label: `In (${inCount})` },
+                { key: 'out', label: `Ut (${outCount})` },
               ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type='button'
-                onClick={() => {
-                  setDirectionFilter(opt.id);
-                  setShowAll(false);
-                }}
-                className={
-                  directionFilter === opt.id
-                    ? 'rounded-full bg-accent px-3 py-1 font-semibold text-anthracite transition'
-                    : 'rounded-full px-3 py-1 text-zinc-300 transition hover:text-white'
-                }
-              >
-                {opt.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = directionFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type='button'
+                  onClick={() => handleDirectionChange(tab.key)}
+                  className={
+                    active
+                      ? 'rounded-full bg-accent px-3.5 py-1 text-xs font-semibold text-anthracite transition'
+                      : 'rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/10'
+                  }
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          <select
-            aria-label={`Filtrera år för ${title}`}
-            value={yearFilter}
-            onChange={(e) => {
-              setYearFilter(e.target.value);
-              setShowAll(false);
-            }}
-            className='rounded-full border border-white/15 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-200 focus:border-accent focus:outline-none'
-          >
-            <option value='all'>Alla år</option>
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Filtersummering */}
-      <div className='mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-zinc-300'>
-        <div className='flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums'>
-          <span>
-            <strong className='font-semibold text-white'>{summary.total}</strong> träffar
-            {hasActiveFilter ? ` (${directionLabel} · ${yearLabel})` : ''}
-          </span>
-          <span className='text-zinc-400'>
-            In: {summary.inCount} · Ut: {summary.outCount}
-          </span>
-        </div>
-
-        <div className='flex flex-wrap items-center gap-3 tabular-nums'>
-          {badgeVariant === 'men' ? (
-            <span>
-              Summerat belopp (uppsk. brutto):{' '}
-              <strong className='font-semibold text-white'>{summary.feeCount > 0 ? formatFeeMsek(summary.feeSum) : '–'}</strong>
-            </span>
-          ) : (
-            <span className='rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-zinc-200'>
-              Ej officiellt i {summary.undisclosedCount} av {summary.total}
-            </span>
-          )}
-
-          {hasActiveFilter && (
-            <button
-              type='button'
-              onClick={() => {
-                setDirectionFilter('all');
-                setYearFilter('all');
-                setShowAll(false);
-              }}
-              className='text-[11px] font-medium text-accent underline-offset-2 hover:underline'
-            >
-              Rensa filter
-            </button>
+          {/* Årsfilter (samma stil som LeagueEconomyMatrix) */}
+          {availableYears.length > 1 && (
+            <label className='flex items-center gap-2 text-xs text-white/70'>
+              <span>Säsong</span>
+              <div className='relative'>
+                <select
+                  aria-label={`Filtrera år för ${title}`}
+                  value={yearFilter}
+                  onChange={(e) => handleYearChange(e.target.value)}
+                  className='appearance-none rounded-lg border border-white/15 bg-white/5 py-1.5 pr-8 pl-3 text-xs font-semibold text-white transition focus:border-accent/60 focus:outline-none'
+                >
+                  <option value='all' className='bg-anthracite'>
+                    Alla år
+                  </option>
+                  {availableYears.map((year) => (
+                    <option key={year} value={year} className='bg-anthracite'>
+                      {year}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  aria-hidden='true'
+                  viewBox='0 0 20 20'
+                  fill='currentColor'
+                  className='pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-white/70'
+                >
+                  <path
+                    fillRule='evenodd'
+                    d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z'
+                    clipRule='evenodd'
+                  />
+                </svg>
+              </div>
+            </label>
           )}
         </div>
-      </div>
+      )}
 
-      {/* Tabell */}
-      <div className='mt-4 overflow-x-auto'>
-        <table className='w-full min-w-160 border-collapse text-left text-sm'>
-          <thead>
-            <tr className='border-b border-white/10 text-xs tracking-wide text-zinc-400 uppercase'>
-              <th className='py-2.5 pr-4 font-semibold'>Datum</th>
-              <th className='py-2.5 pr-4 font-semibold'>Spelare</th>
-              <th className='py-2.5 pr-4 font-semibold'>Riktning</th>
-              <th className='py-2.5 pr-4 font-semibold'>Motpart</th>
-              <th className='py-2.5 text-right font-semibold'>Belopp</th>
-            </tr>
-          </thead>
-          <tbody className='divide-y divide-white/10'>
-            {visibleTransfers.length === 0 ? (
-              <tr>
-                <td colSpan={5} className='py-8 text-center text-xs text-zinc-400'>
-                  Inga övergångar matchar valt filter.
-                </td>
-              </tr>
-            ) : (
-              visibleTransfers.map((t) => {
-                const isUndisclosed = t.feeMsek === null || t.feeSourceType === 'undisclosed';
-                const feeTitle = t.sourceNote || (isUndisclosed ? 'Övergångssumma ej officiellt redovisad' : undefined);
+      {filteredTransfers.length === 0 ? (
+        <div className='rounded-xl border border-white/10 bg-white/5 p-5 text-sm text-zinc-400'>Inga övergångar matchar det valda filtret.</div>
+      ) : (
+        <>
+          <div className='overflow-x-auto'>
+            <table className='w-full text-left text-sm'>
+              <thead className='border-b border-white/10 text-xs text-zinc-400 uppercase'>
+                <tr>
+                  <th className='py-3 pr-4 font-medium'>Datum</th>
+                  <th className='py-3 pr-4 font-medium'>Spelare</th>
+                  <th className='py-3 pr-4 font-medium'>Riktning</th>
+                  <th className='py-3 pr-4 font-medium'>Klubb</th>
+                  <th className='py-3 pr-4 font-medium'>Belopp</th>
+                  <th className='py-3 font-medium'>Källtyp</th>
+                </tr>
+              </thead>
+              <tbody className='divide-y divide-white/10'>
+                {visibleTransfers.map((t) => {
+                  const isUndisclosed = t.feeMsek === null || t.feeSourceType === 'undisclosed';
+                  const feeTitle = cleanSourceTitle(t.sourceNote) || (isUndisclosed ? 'Övergångssumma ej officiellt redovisad' : undefined);
 
-                return (
-                  <tr key={t.id} className='transition hover:bg-white/3'>
-                    <td className='py-3 pr-4 text-xs text-zinc-400 tabular-nums whitespace-nowrap'>
-                      {t.date} · {t.window}
-                    </td>
-                    <td className='py-3 pr-4 font-medium text-white'>
-                      <div>{t.playerName}</div>
-                      {t.sourceNote && <div className='mt-0.5 text-[11px] text-zinc-400'>{t.sourceNote}</div>}
-                    </td>
-                    <td className='py-3 pr-4 whitespace-nowrap'>
-                      <span
-                        className={
-                          t.direction === 'in'
-                            ? 'inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300'
-                            : 'inline-flex rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-300'
-                        }
-                      >
-                        {t.direction === 'in' ? 'In' : 'Ut'}
-                      </span>
-                    </td>
-                    <td className='py-3 pr-4 text-zinc-300'>{t.counterpartyClub}</td>
-                    <td className='py-3 text-right tabular-nums whitespace-nowrap' title={feeTitle}>
-                      {isUndisclosed ? (
-                        <span className='inline-flex rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300'>
-                          Ej officiellt
+                  return (
+                    <tr key={t.id}>
+                      <td className='py-3 pr-4 text-zinc-300 tabular-nums'>{t.date}</td>
+                      <td className='py-3 pr-4 font-medium text-white'>{t.playerName}</td>
+                      <td className='py-3 pr-4'>
+                        <span
+                          className={
+                            t.direction === 'in'
+                              ? 'rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300'
+                              : 'rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300'
+                          }
+                        >
+                          {t.direction === 'in' ? 'In' : 'Ut'}
                         </span>
-                      ) : (
-                        <span className='font-medium text-white'>{formatFeeMsek(t.feeMsek)}</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                      </td>
+                      <td className='py-3 pr-4 text-zinc-300'>{t.counterpartyClub}</td>
+                      <td className='py-3 pr-4 text-zinc-200 tabular-nums' title={feeTitle}>
+                        {isUndisclosed ? (
+                          <span className='inline-flex rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300'>
+                            Ej officiellt
+                          </span>
+                        ) : t.direction === 'in' ? (
+                          `${formatMsek(t.feeMsek)} (brutto)`
+                        ) : (
+                          formatMsek(t.feeMsek)
+                        )}
+                      </td>
+                      <td className='py-3 text-xs text-zinc-400'>{isUndisclosed ? '–' : SOURCE_LABELS[t.feeSourceType]}</td>{' '}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-      {hasMore && (
-        <div className='mt-4 flex justify-end'>
-          <button
-            type='button'
-            onClick={() => setShowAll((prev) => !prev)}
-            className='rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10'
-          >
-            {showAll ? `Visa färre (första ${initialLimit})` : `Visa alla (${filteredTransfers.length})`}
-          </button>
-        </div>
+          {hasMore && (
+            <div className='mt-4 flex justify-center'>
+              <button
+                type='button'
+                onClick={() => setShowAll((prev) => !prev)}
+                className='rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10'
+              >
+                {showAll ? 'Visa färre' : `Visa alla ${filteredTransfers.length} affärer`}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
