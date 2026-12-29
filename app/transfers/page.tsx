@@ -76,11 +76,16 @@ export default function TransfersPage() {
   const menYouth = calculateYouthContractMetrics(aikMenSquad, { referenceDateIso: menMetrics.referenceDateIso });
   const womenYouth = calculateYouthContractMetrics(aikWomenSquad, { referenceDateIso: womenMetrics.referenceDateIso });
   const menContractRisk = calculateContractRisk(aikMenSquad, menMetrics.referenceDateIso);
+  const womenContractRisk = calculateContractRisk(aikWomenSquad, womenMetrics.referenceDateIso);
 
   const latestSummary = annualTransferSummaries[annualTransferSummaries.length - 1] ?? null;
   const latestNet = latestSummary?.netMsek ?? null;
 
   const sortedTransfers = [...transferRecords].sort((a, b) => b.date.localeCompare(a.date));
+  const transfersInCount = sortedTransfers.filter((t) => t.direction === 'in').length;
+  const transfersOutCount = sortedTransfers.filter((t) => t.direction === 'out').length;
+  const verifiedSourcesCount = sortedTransfers.filter((t) => t.feeSourceType === 'official_report' || t.feeSourceType === 'press_release').length;
+  const undisclosedCount = sortedTransfers.filter((t) => t.feeSourceType === 'undisclosed' || t.feeMsek === null).length;
 
   const latestNetLabel = latestSummary
     ? latestSummary.status === 'Pågående'
@@ -116,22 +121,28 @@ export default function TransfersPage() {
           </div>
 
           <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
-            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Kontraktsrisk &lt; 12 mån (herr)</p>
-            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>
-              {menContractRisk.atRiskCount !== null ? `${menContractRisk.atRiskCount} spelare` : '–'}
-            </p>
-            <p className='mt-1 text-xs text-white/60'>
-              {menContractRisk.sampleSize > 0
-                ? `Baserat på ${menContractRisk.sampleSize} av ${menContractRisk.totalPlayers} spelare`
-                : 'Kontraktsdatum saknas i underlaget'}
-            </p>
+            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Kontraktsrisk &lt; 12 mån</p>
+            <div className='mt-2 space-y-1 text-sm tabular-nums'>
+              <div className='flex items-baseline justify-between gap-2'>
+                <span className='text-xs text-white/70'>Herr</span>
+                <span className='text-lg font-bold text-white'>
+                  {menContractRisk.atRiskCount !== null ? `${menContractRisk.atRiskCount} spelare` : '–'}
+                </span>
+              </div>
+              <div className='flex items-baseline justify-between gap-2'>
+                <span className='text-xs text-white/70'>Dam</span>
+                <span className='text-lg font-bold text-white'>
+                  {womenContractRisk.atRiskCount !== null ? `${womenContractRisk.atRiskCount} spelare` : '–'}
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
             <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Registrerade affärer</p>
             <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{sortedTransfers.length}</p>
             <p className='mt-1 text-xs text-white/60'>
-              {sortedTransfers.length === 0 ? 'Inga enskilda affärer inlagda' : 'Verifierade övergångar i listan'}
+              {sortedTransfers.length === 0 ? 'Inga enskilda affärer inlagda' : `${verifiedSourcesCount} med verifierad källa`}
             </p>
           </div>
         </section>
@@ -239,9 +250,25 @@ export default function TransfersPage() {
 
         {/* Enskilda övergångar */}
         <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
-          <div className='mb-5 flex flex-wrap items-center gap-3'>
-            <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Övergångar in / ut</span>
-            <span className='text-sm text-zinc-400'>{sortedTransfers.length} registrerade affärer</span>
+          <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
+            <div className='flex flex-wrap items-center gap-3'>
+              <span className='rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-bold text-white'>Övergångar in / ut</span>
+              <span className='text-sm text-zinc-400'>{sortedTransfers.length} registrerade affärer</span>
+            </div>
+            {sortedTransfers.length > 0 && (
+              <div className='flex flex-wrap items-center gap-2 text-xs tabular-nums'>
+                <span className='rounded-full bg-white/10 px-3 py-1 text-zinc-200'>{transfersInCount} in</span>
+                <span className='rounded-full bg-[#ffdf00]/15 px-3 py-1 text-[#ffdf00]'>{transfersOutCount} ut</span>
+                <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-300'>
+                  {verifiedSourcesCount} verifierade källor
+                </span>
+                {undisclosedCount > 0 && (
+                  <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-zinc-400'>
+                    {undisclosedCount} ej officiellt belopp
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {sortedTransfers.length === 0 ? (
