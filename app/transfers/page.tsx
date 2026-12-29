@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '../../data/squad';
 import { annualTransferSummaries, transferRecords, type FeeSourceType } from '../../data/transferHistory';
-import { calculateSquadMetrics } from '../../lib/squadMetrics';
+import { calculateSquadMetrics, calculateYouthContractMetrics } from '../../lib/squadMetrics';
 import { TransferHistorySection } from '../../components/TransferHistorySection';
 
 const SOURCE_LABELS: Record<FeeSourceType, string> = {
@@ -73,6 +73,8 @@ function calculateContractRisk(
 export default function TransfersPage() {
   const menMetrics = calculateSquadMetrics(aikMenSquad);
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
+  const menYouth = calculateYouthContractMetrics(aikMenSquad, { referenceDateIso: menMetrics.referenceDateIso });
+  const womenYouth = calculateYouthContractMetrics(aikWomenSquad, { referenceDateIso: womenMetrics.referenceDateIso });
   const menContractRisk = calculateContractRisk(aikMenSquad, menMetrics.referenceDateIso);
 
   const latestSummary = annualTransferSummaries[annualTransferSummaries.length - 1] ?? null;
@@ -167,11 +169,15 @@ export default function TransfersPage() {
             </div>
 
             <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-medium text-zinc-400'>Snittkontrakt vid signering (≤ 21 år)</p>
+              <p className='text-xs font-medium text-zinc-400'>Snittkontrakt vid signering (18–21 år)</p>
               <p className='mt-1.5 text-2xl font-bold text-white'>
-                {menMetrics.avgYouthSigningTermYears !== null ? `${menMetrics.avgYouthSigningTermYears} år` : '–'}
+                {menYouth.signing18PlusAvgYears !== null ? `${menYouth.signing18PlusAvgYears} år` : '–'}
               </p>
-              <p className='mt-1 text-xs text-zinc-400'>Baserat på {menMetrics.youthSigningSampleSize} spelare</p>
+              <p className='mt-1 text-xs text-zinc-400'>
+                {menYouth.signing18PlusSampleSize === 0
+                  ? 'Signeringsdata saknas'
+                  : `Baserat på ${menYouth.signing18PlusSampleSize} spelare (exkl. förlängningar)`}
+              </p>
             </div>
           </div>
         </section>
@@ -185,16 +191,12 @@ export default function TransfersPage() {
 
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
             <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-              <p className='text-xs font-medium text-zinc-400'>Aktiva spelare</p>
-              <p className='mt-1.5 text-2xl font-bold text-white'>{womenMetrics.totalPlayers}</p>
-              <p className='mt-1 text-xs text-zinc-400'>Exkl. utlånade</p>
-            </div>
-
-            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
               <p className='text-xs font-medium text-zinc-400'>Snittålder</p>
               <p className='mt-1.5 text-2xl font-bold text-white'>{womenMetrics.averageAge !== null ? `${womenMetrics.averageAge} år` : '–'}</p>
               <p className='mt-1 text-xs text-zinc-400'>
-                {womenMetrics.ageSampleSize === 0 ? 'Födelsedatum saknas' : `Baserat på ${womenMetrics.ageSampleSize} spelare`}
+                {womenMetrics.ageSampleSize === 0
+                  ? 'Födelsedatum saknas'
+                  : `Baserat på ${womenMetrics.ageSampleSize} av ${womenMetrics.totalPlayers} spelare`}
               </p>
             </div>
 
@@ -215,6 +217,18 @@ export default function TransfersPage() {
                 {womenMetrics.contractRemainingSampleSize === 0
                   ? 'Kontraktsdatum saknas'
                   : `Baserat på ${womenMetrics.contractRemainingSampleSize} spelare`}
+              </p>
+            </div>
+
+            <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+              <p className='text-xs font-medium text-zinc-400'>Snittkontrakt vid signering (18–21 år)</p>
+              <p className='mt-1.5 text-2xl font-bold text-white'>
+                {womenYouth.signing18PlusAvgYears !== null ? `${womenYouth.signing18PlusAvgYears} år` : '–'}
+              </p>
+              <p className='mt-1 text-xs text-zinc-400'>
+                {womenYouth.signing18PlusSampleSize === 0
+                  ? 'Signeringsdata saknas'
+                  : `Baserat på ${womenYouth.signing18PlusSampleSize} spelare (exkl. förlängningar)`}
               </p>
             </div>
           </div>
