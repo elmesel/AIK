@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { aikMenSquad, aikWomenSquad } from '../../data/squad';
+import { aikMenSquad, aikWomenSquad, type SquadGender } from '../../data/squad';
 import { annualTransferSummaries, transferRecords } from '../../data/transferHistory';
 import { calculateSquadMetrics, calculateYouthContractMetrics } from '../../lib/squadMetrics';
 import { TransferHistorySection } from '../../components/TransferHistorySection';
 import { TransfersTableSection } from '../../components/TransfersTableSection';
+import { ContractRiskPanel, type ContractRiskPlayer } from '../../components/ContractRiskSection';
 
 function formatMsek(value: number | null): string {
   if (value === null) return '–';
@@ -13,55 +14,79 @@ function formatMsek(value: number | null): string {
   })} MSEK`;
 }
 
-function calculateContractRisk(
+function getContractRiskPlayers(
   squad: readonly unknown[],
+  squadGender: SquadGender,
   referenceDateIso: string,
 ): {
   atRiskCount: number | null;
   sampleSize: number;
   totalPlayers: number;
+  players: ContractRiskPlayer[];
 } {
   const totalPlayers = squad.length;
   const refDate = new Date(referenceDateIso);
   if (Number.isNaN(refDate.getTime())) {
-    return { atRiskCount: null, sampleSize: 0, totalPlayers };
+    return { atRiskCount: null, sampleSize: 0, totalPlayers, players: [] };
   }
 
   const horizonMs = 365 * 24 * 60 * 60 * 1000;
+  const dayMs = 24 * 60 * 60 * 1000;
   let sampleSize = 0;
-  let atRiskCount = 0;
+  const players: ContractRiskPlayer[] = [];
 
-  for (const player of squad) {
-    if (!player || typeof player !== 'object') continue;
+  squad.forEach((player, index) => {
+    if (!player || typeof player !== 'object') return;
     const record = player as Record<string, unknown>;
     const rawContract = record.contractUntil ?? record.contractEnd ?? record.contractExpires ?? record.contractYear ?? null;
 
-    if (rawContract === null || rawContract === undefined) continue;
+    if (rawContract === null || rawContract === undefined) return;
 
     let endDate: Date | null = null;
+    let normalizedIso = '';
+
     if (typeof rawContract === 'number' && Number.isFinite(rawContract)) {
       endDate = new Date(Date.UTC(rawContract, 11, 31));
+      normalizedIso = `${rawContract}-12-31`;
     } else if (typeof rawContract === 'string') {
-      const parsed = new Date(rawContract);
+      const trimmed = rawContract.trim();
+      const parsed = new Date(trimmed);
       if (!Number.isNaN(parsed.getTime())) {
         endDate = parsed;
-      } else if (/^\d{4}$/.test(rawContract.trim())) {
-        endDate = new Date(Date.UTC(Number(rawContract.trim()), 11, 31));
+        normalizedIso = trimmed.slice(0, 10);
+      } else if (/^\d{4}$/.test(trimmed)) {
+        endDate = new Date(Date.UTC(Number(trimmed), 11, 31));
+        normalizedIso = `${trimmed}-12-31`;
       }
     }
 
-    if (!endDate) continue;
+    if (!endDate) return;
     sampleSize += 1;
-    if (endDate.getTime() - refDate.getTime() <= horizonMs) {
-      atRiskCount += 1;
+
+    const diffMs = endDate.getTime() - refDate.getTime();
+    if (diffMs <= horizonMs) {
+      const name = typeof record.name === 'string' ? record.name : typeof record.playerName === 'string' ? record.playerName : `Spelare ${index + 1}`;
+      const position = typeof record.position === 'string' ? record.position : typeof record.role === 'string' ? record.role : undefined;
+      const id = typeof record.id === 'string' ? record.id : `${squadGender.toLowerCase()}-risk-${index}-${name}`;
+
+      players.push({
+        id,
+        name,
+        squad: squadGender,
+        position,
+        contractUntil: normalizedIso || endDate.toISOString().slice(0, 10),
+        daysRemaining: Math.ceil(diffMs / dayMs),
+      });
     }
-  }
+  });
+
+  players.sort((a, b) => a.daysRemaining - b.daysRemaining);
 
   if (sampleSize === 0) {
-    return { atRiskCount: null, sampleSize: 0, totalPlayers };
+    return { atRiskCount: null, sampleSize: 0, totalPlayers, players: [] };
   }
 
-  return { atRiskCount, sampleSize, totalPlayers };
+  return { atRiskCount: players.length, sampleSize, totalPlayers, players };
 }
 
 export default function TransfersPage() {
@@ -69,8 +94,8 @@ export default function TransfersPage() {
   const womenMetrics = calculateSquadMetrics(aikWomenSquad);
   const menYouth = calculateYouthContractMetrics(aikMenSquad, { referenceDateIso: menMetrics.referenceDateIso });
   const womenYouth = calculateYouthContractMetrics(aikWomenSquad, { referenceDateIso: womenMetrics.referenceDateIso });
-  const menContractRisk = calculateContractRisk(aikMenSquad, menMetrics.referenceDateIso);
-  const womenContractRisk = calculateContractRisk(aikWomenSquad, womenMetrics.referenceDateIso);
+  const menContractRisk = getContractRiskPlayers(aikMenSquad, 'Herr', menMetrics.referenceDateIso);
+  const womenContractRisk = getContractRiskPlayers(aikWomenSquad, 'Dam', womenMetrics.referenceDateIso);
 
   const latestSummary = annualTransferSummaries[annualTransferSummaries.length - 1] ?? null;
   const latestNet = latestSummary?.netMsek ?? null;
@@ -85,6 +110,9 @@ export default function TransfersPage() {
       ? `${latestSummary.year} (Q1–Q3 underlag)`
       : `${latestSummary.year} (helår)`
     : 'Saknar period';
+
+  const latestNetFormatted = latestNet !== null ? `${latestNet >= 0 ? '+' : ''}${formatMsek(latestNet)}` : '–';
+  const latestNetClassName = latestNet !== null && latestNet >= 0 ? 'text-accent' : 'text-rose-400';
 
   return (
     <main className='min-h-screen'>
@@ -103,42 +131,19 @@ export default function TransfersPage() {
           </span>
         </header>
 
-        {/* KPI-rad */}
-        <section className='grid gap-4 sm:grid-cols-3'>
-          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
-            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Senaste transfernetto</p>
-            <p className={`mt-2 text-2xl font-bold tabular-nums ${latestNet !== null && latestNet >= 0 ? 'text-accent' : 'text-rose-400'}`}>
-              {latestNet !== null ? `${latestNet >= 0 ? '+' : ''}${formatMsek(latestNet)}` : '–'}
-            </p>
-            <p className='mt-1 text-xs text-white/60'>{latestNetLabel}</p>
-          </div>
-
-          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
-            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Kontraktsrisk &lt; 12 mån</p>
-            <div className='mt-2 space-y-1 text-sm tabular-nums'>
-              <div className='flex items-baseline justify-between gap-2'>
-                <span className='text-xs text-white/70'>Herr</span>
-                <span className='text-lg font-bold text-white'>
-                  {menContractRisk.atRiskCount !== null ? `${menContractRisk.atRiskCount} spelare` : '–'}
-                </span>
-              </div>
-              <div className='flex items-baseline justify-between gap-2'>
-                <span className='text-xs text-white/70'>Dam</span>
-                <span className='text-lg font-bold text-white'>
-                  {womenContractRisk.atRiskCount !== null ? `${womenContractRisk.atRiskCount} spelare` : '–'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className='rounded-xl border border-white/10 bg-anthracite p-5 text-white shadow-sm'>
-            <p className='text-xs font-semibold tracking-wide text-white/60 uppercase'>Registrerade affärer</p>
-            <p className='mt-2 text-2xl font-bold text-white tabular-nums'>{sortedTransfers.length}</p>
-            <p className='mt-1 text-xs text-white/60'>
-              {sortedTransfers.length === 0 ? 'Inga enskilda affärer inlagda' : `${verifiedSourcesCount} med verifierad källa`}
-            </p>
-          </div>
-        </section>
+        {/* KPI-rad + utfällbar kontraktsrisklista */}
+        <ContractRiskPanel
+          referenceDateIso={menMetrics.referenceDateIso}
+          menPlayers={menContractRisk.players}
+          womenPlayers={womenContractRisk.players}
+          menCount={menContractRisk.atRiskCount}
+          womenCount={womenContractRisk.atRiskCount}
+          latestNetFormatted={latestNetFormatted}
+          latestNetClassName={latestNetClassName}
+          latestNetLabel={latestNetLabel}
+          totalTransfersCount={sortedTransfers.length}
+          verifiedSourcesCount={verifiedSourcesCount}
+        />
 
         {/* Herrtruppen */}
         <section className='rounded-2xl bg-anthracite p-6 text-white shadow-sm'>
@@ -244,7 +249,7 @@ export default function TransfersPage() {
         {/* Enskilda övergångar uppdelade på herr och dam */}
         <TransfersTableSection
           title='Övergångar in / ut – Herr'
-          subtitle='Kurerat urval av de mest relevanta affärerna (2024–2026) · belopp är uppskattningar'
+          subtitle='Kurerat urval av de mest relevanta affärerna (2024–2026) · bruttobelopp är uppskattningar'
           badgeVariant='men'
           transfers={menTransfers}
           initialLimit={8}
