@@ -43,7 +43,7 @@ export function TransferHistorySection({ summaries }: TransferHistorySectionProp
       {/* Bar chart – all years on a single row */}
       {chartData.length > 0 && (
         <div className='mb-8 overflow-x-auto rounded-xl border border-white/10 bg-white/5 p-5'>
-          <div className='flex min-w-190 items-end gap-2'>
+          <div className='grid min-w-[784px] grid-cols-14 items-end gap-2'>
             {chartData.map((row) => {
               const value = row.netMsek ?? 0;
               const isPositive = value >= 0;
@@ -53,12 +53,12 @@ export function TransferHistorySection({ summaries }: TransferHistorySectionProp
               const negBarPx = !isPositive ? Math.max(4, Math.round((Math.abs(value) / maxNegative) * NEG_HEIGHT)) : 0;
 
               return (
-                <div key={`${row.year}-${row.squad}`} className='flex min-w-0 flex-1 flex-col items-center'>
+                <div key={`${row.year}-${row.squad}`} className='flex min-w-0 flex-col items-center'>
                   {/* Positive area above zero line */}
                   <div className='flex w-full flex-col items-center justify-end' style={{ height: `${POS_HEIGHT + 24}px` }}>
                     {isPositive && (
                       <>
-                        <span className='mb-1 text-[10px] font-semibold text-zinc-200'>
+                        <span className='mb-1 whitespace-nowrap text-[10px] font-semibold tabular-nums text-zinc-200'>
                           {value.toLocaleString('sv-SE', {
                             maximumFractionDigits: 1,
                           })}
@@ -88,7 +88,7 @@ export function TransferHistorySection({ summaries }: TransferHistorySectionProp
                           style={{ height: `${negBarPx}px` }}
                           title={`${row.year}: ${value} MSEK${row.comment ? ` – ${row.comment}` : ''}`}
                         />
-                        <span className='mt-1 text-[10px] font-semibold text-rose-300'>
+                        <span className='mt-1 whitespace-nowrap text-[10px] font-semibold tabular-nums text-rose-300'>
                           {value.toLocaleString('sv-SE', {
                             maximumFractionDigits: 1,
                           })}
@@ -98,7 +98,7 @@ export function TransferHistorySection({ summaries }: TransferHistorySectionProp
                   </div>
 
                   {/* Year label */}
-                  <span className='mt-2 text-[11px] font-medium text-zinc-300'>
+                  <span className='mt-2 whitespace-nowrap text-[11px] font-medium text-zinc-300'>
                     {row.year}
                     {isOngoing ? '*' : ''}
                   </span>

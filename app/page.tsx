@@ -55,7 +55,7 @@ export default function HomePage() {
           <span className='text-xs font-medium tracking-wider text-white/60 uppercase'>Inofficiell sida</span>
         </div>
 
-        <h1 className='font-display mt-5 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl'>Vid sidan av planen.</h1>
+        <h1 className='font-display mt-5 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl'>Vid sidan av planen</h1>
 
         <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>Klubbstruktur, ekonomi, trupper, transfers och karta.</p>
 
