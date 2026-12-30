@@ -258,23 +258,23 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
             <tr className='border-b border-white/10 text-xs text-white/55 uppercase'>
               <th className='py-2.5 pr-4'>Klubb</th>
               <th className='px-3 py-2.5 text-right'>
-                <button type='button' onClick={() => handleSort('costMkr')} className='hover:text-white'>
+                <button type='button' onClick={() => handleSort('costMkr')} className='cursor-pointer hover:text-white'>
                   Personalkostnad{renderSortIndicator('costMkr')}
                 </button>
               </th>
               <th className='hidden px-3 py-2.5 sm:table-cell'>Fördelning</th>
               <th className='px-3 py-2.5 text-right'>
-                <button type='button' onClick={() => handleSort('costRank')} className='hover:text-white'>
+                <button type='button' onClick={() => handleSort('costRank')} className='cursor-pointer hover:text-white'>
                   Lönerank{renderSortIndicator('costRank')}
                 </button>
               </th>
               <th className='px-3 py-2.5 text-right'>
-                <button type='button' onClick={() => handleSort('position')} className='hover:text-white'>
+                <button type='button' onClick={() => handleSort('position')} className='cursor-pointer hover:text-white'>
                   Tabell{renderSortIndicator('position')}
                 </button>
               </th>
               <th className='py-2.5 pl-3 text-right'>
-                <button type='button' onClick={() => handleSort('delta')} className='hover:text-white'>
+                <button type='button' onClick={() => handleSort('delta')} className='cursor-pointer hover:text-white'>
                   vs. ekonomi{renderSortIndicator('delta')}
                 </button>
               </th>
@@ -327,8 +327,8 @@ export default function LeagueEconomyMatrix({ personnelData, standingsData }: Le
       </div>
 
       <p className='mt-4 text-xs leading-relaxed text-white/55'>
-        Delta = lönerank minus tabellplacering (positivt värde = bättre tabellplacering än lönerank). Standardordning: tabellplacering för vald
-        säsong. Lönerank är beräknad internt inom det valda klubburvalet. Redovisningsförändringar: SvFF:s rapport för 2021 avser enbart rena
+        Delta = lönerank minus tabellplacering (positivt värde = bättre tabellplacering än lönerank). Standardordning: tabellplacering för{' '}
+        {selectedYear}. Lönerank är beräknad internt inom det valda klubburvalet. Redovisningsförändringar: SvFF:s rapport för 2021 avser enbart rena
         personalkostnader, medan 2022–2025 inkluderar avskrivningar på spelarförvärv. Djurgården (fr.o.m. 2022) och Hammarby (fr.o.m. 2023) redovisar
         hela föreningskoncernen inklusive moderföreningen.
       </p>
