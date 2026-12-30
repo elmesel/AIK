@@ -118,11 +118,13 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                 type='button'
                 onClick={() => scrollToYear(year)}
                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium transition ${
-                  isActive ? 'border-accent-dark bg-accent text-ink' : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
+                  isActive
+                    ? 'border-accent bg-accent font-semibold text-zinc-950'
+                    : 'border-white/15 bg-anthracite text-white/90 hover:border-accent/50 hover:text-white'
                 }`}
               >
                 {year}
-                <span className='ml-1.5 text-xs opacity-75'>({count})</span>
+                <span className='ml-1.5 text-xs opacity-80'>({count})</span>
               </button>
             );
           })}
@@ -132,14 +134,14 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
           <button
             type='button'
             onClick={() => scrollByAmount(-520)}
-            className='cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
+            className='cursor-pointer rounded-md border border-white/15 bg-anthracite px-3 py-1.5 text-sm font-medium text-white/95 transition hover:border-accent/60 hover:text-accent'
           >
             ← Bakåt
           </button>
           <button
             type='button'
             onClick={() => scrollByAmount(520)}
-            className='cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
+            className='cursor-pointer rounded-md border border-white/15 bg-anthracite px-3 py-1.5 text-sm font-medium text-white/95 transition hover:border-accent/60 hover:text-accent'
           >
             Framåt →
           </button>
@@ -156,8 +158,8 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
               onClick={() => setSelectedCategory(cat)}
               className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
                 selectedCategory === cat
-                  ? 'border-ink bg-anthracite text-accent'
-                  : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
+                  ? 'border-accent bg-accent text-zinc-950'
+                  : 'border-white/15 bg-anthracite text-white/90 hover:border-accent/50 hover:text-white'
               }`}
             >
               {cat}
@@ -165,7 +167,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
           ))}
         </div>
 
-        <div role='group' aria-label='Filtrera på lag' className='inline-flex items-center rounded-full border border-line bg-surface p-0.5'>
+        <div role='group' aria-label='Filtrera på lag' className='inline-flex items-center rounded-full border border-white/15 bg-anthracite p-0.5'>
           {SQUAD_FILTERS.map((item) => {
             const active = selectedSquad === item.value;
             return (
@@ -174,7 +176,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                 type='button'
                 onClick={() => setSelectedSquad(item.value)}
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  active ? 'bg-anthracite text-accent' : 'text-muted hover:text-ink'
+                  active ? 'bg-accent text-zinc-950' : 'text-white/85 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -207,7 +209,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                 <div className='relative z-10 flex items-center gap-3'>
                   <span
                     className={`inline-flex h-10 items-center rounded-full border px-4 text-sm font-bold transition ${
-                      isActive ? 'border-accent bg-accent text-ink' : 'border-white/20 bg-anthracite text-white'
+                      isActive ? 'border-accent bg-accent text-zinc-950' : 'border-white/20 bg-anthracite text-white'
                     }`}
                   >
                     {year}

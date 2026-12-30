@@ -43,7 +43,7 @@ export function TransferHistorySection({ summaries }: TransferHistorySectionProp
       {/* Bar chart – all years on a single row */}
       {chartData.length > 0 && (
         <div className='mb-8 overflow-x-auto rounded-xl border border-white/10 bg-white/5 p-5'>
-          <div className='grid min-w-[784px] grid-cols-14 items-end gap-2'>
+          <div className='grid min-w-196 grid-cols-14 items-end gap-2'>
             {chartData.map((row) => {
               const value = row.netMsek ?? 0;
               const isPositive = value >= 0;
