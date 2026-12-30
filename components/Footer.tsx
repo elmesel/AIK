@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const primaryLinks = [
-  { href: '/', label: 'Start' },
+  { href: '/', label: 'Hem' },
   { href: '/klubbstruktur', label: 'Klubbstruktur' },
   { href: '/trupper', label: 'Trupper' },
 ];

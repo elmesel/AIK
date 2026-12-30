@@ -20,9 +20,9 @@ export default function StatsSummary({ events }: StatsSummaryProps) {
   return (
     <div className='mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3'>
       {stats.map((stat) => (
-        <div key={stat.label} className='rounded-lg border border-line bg-surface p-5 text-center shadow-sm'>
-          <div className='font-display text-3xl font-bold text-ink'>{stat.value}</div>
-          <div className='mt-1 text-xs font-medium tracking-wide text-muted uppercase'>{stat.label}</div>
+        <div key={stat.label} className='rounded-xl border border-white/10 bg-anthracite p-5 text-center text-white shadow-sm'>
+          <div className='font-display text-3xl font-bold text-accent tabular-nums'>{stat.value}</div>
+          <div className='mt-1 text-xs font-medium tracking-wide text-white/60 uppercase'>{stat.label}</div>
         </div>
       ))}
     </div>
