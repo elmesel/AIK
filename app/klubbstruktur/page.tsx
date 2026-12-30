@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function KlubbstrukturPage() {
   return (
     <div className='min-h-screen scroll-smooth'>
-      <div className='mx-auto max-w-6xl px-6 py-12 sm:py-16'>
+      <div className='mx-auto max-w-6xl px-6'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Klubbstruktur AIK Fotboll</h1>

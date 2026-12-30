@@ -48,7 +48,7 @@ const sections = [
 
 export default function HomePage() {
   return (
-    <div className='mx-auto max-w-6xl px-6 py-12 sm:py-16'>
+    <div className='mx-auto max-w-6xl px-6'>
       <section className='relative overflow-hidden rounded-2xl border border-white/10 border-l-4 border-l-accent bg-anthracite p-7 text-white shadow-sm sm:p-12'>
         <div className='flex flex-wrap items-center gap-3'>
           <span className='rounded-md bg-accent px-2.5 py-0.5 text-xs font-extrabold tracking-wider text-ink uppercase'>AIK</span>

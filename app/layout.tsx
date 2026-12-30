@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className='flex min-h-full flex-col'>
         <ScrollToTop />
         <Navbar />
-        <main className='flex-1'>
+        <main className='flex-1 pt-6 pb-12 sm:pt-8 sm:pb-16'>
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer />

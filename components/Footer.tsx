@@ -26,11 +26,6 @@ export default function Footer() {
           </Link>
 
           <p className='mt-4 max-w-sm text-sm leading-relaxed text-white/70'>En AIK-sida med siffror, trupper, transfers och karta.</p>
-
-          <div className='mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70'>
-            <span className='h-2 w-2 rounded-full bg-accent' />
-            Inofficiellt bygge
-          </div>
         </div>
 
         {/* Navigation 1 */}
