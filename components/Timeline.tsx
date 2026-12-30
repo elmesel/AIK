@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type TimelineCategory = 'Klubbledning' | 'Huvudtränare' | 'Sportslig ledning' | 'Scouting' | 'Styrelse';
 export type TimelineSquad = 'herr' | 'dam' | 'gemensam';
@@ -39,11 +40,16 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
   const [selectedSquad, setSelectedSquad] = useState<'Alla' | 'herr' | 'dam'>('Alla');
   const [activeYear, setActiveYear] = useState<number>(startYear);
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const yearRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const years = useMemo(() => Array.from({ length: yearsCount }, (_, idx) => startYear + idx), [startYear, yearsCount]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const eventsByYear = useMemo(() => {
     const map = new Map<number, TimelineEvent[]>();
@@ -258,57 +264,60 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
       </div>
 
       {/* Modal detail view */}
-      {selectedEvent && (
-        <div
-          role='dialog'
-          aria-modal='true'
-          aria-labelledby='timeline-modal-title'
-          onClick={() => setSelectedEvent(null)}
-          style={{ animation: 'modalBackdropIn 180ms ease-out both' }}
-          className='fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs motion-reduce:animate-none'
-        >
+      {mounted &&
+        selectedEvent &&
+        createPortal(
           <div
-            key={selectedEvent.id}
-            onClick={(e) => e.stopPropagation()}
-            style={{ animation: 'modalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both' }}
-            className='w-full max-w-2xl rounded-xl border-l-4 border-accent bg-anthracite p-6 text-white shadow-xl motion-reduce:animate-none'
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='timeline-modal-title'
+            onClick={() => setSelectedEvent(null)}
+            style={{ animation: 'modalBackdropIn 180ms ease-out both' }}
+            className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-xs motion-reduce:animate-none'
           >
-            <div className='flex items-start justify-between gap-4'>
-              <div className='flex flex-wrap items-center gap-2 text-xs font-semibold text-white/70'>
-                <span>{selectedEvent.date}</span>
-                <span>•</span>
-                <span className='text-accent'>{selectedEvent.category}</span>
-                {selectedEvent.squad && selectedEvent.squad !== 'gemensam' && (
-                  <>
-                    <span>•</span>
-                    <span
-                      className={`rounded border px-2 py-0.5 text-[11px] uppercase ${
-                        selectedEvent.squad === 'dam'
-                          ? 'border-accent/40 bg-accent/15 font-semibold text-accent'
-                          : 'border-white/20 bg-white/10 font-medium text-white/90'
-                      }`}
-                    >
-                      {SQUAD_LABEL[selectedEvent.squad]}
-                    </span>
-                  </>
-                )}
+            <div
+              key={selectedEvent.id}
+              onClick={(e) => e.stopPropagation()}
+              style={{ animation: 'modalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both' }}
+              className='my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border-l-4 border-accent bg-anthracite p-6 text-white shadow-xl motion-reduce:animate-none'
+            >
+              <div className='flex items-start justify-between gap-4'>
+                <div className='flex flex-wrap items-center gap-2 text-xs font-semibold text-white/70'>
+                  <span>{selectedEvent.date}</span>
+                  <span>•</span>
+                  <span className='text-accent'>{selectedEvent.category}</span>
+                  {selectedEvent.squad && selectedEvent.squad !== 'gemensam' && (
+                    <>
+                      <span>•</span>
+                      <span
+                        className={`rounded border px-2 py-0.5 text-[11px] uppercase ${
+                          selectedEvent.squad === 'dam'
+                            ? 'border-accent/40 bg-accent/15 font-semibold text-accent'
+                            : 'border-white/20 bg-white/10 font-medium text-white/90'
+                        }`}
+                      >
+                        {SQUAD_LABEL[selectedEvent.squad]}
+                      </span>
+                    </>
+                  )}
+                </div>
+                <button
+                  type='button'
+                  onClick={() => setSelectedEvent(null)}
+                  className='cursor-pointer rounded-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white/80 transition hover:border-white/40 hover:text-white'
+                >
+                  Stäng
+                </button>
               </div>
-              <button
-                type='button'
-                onClick={() => setSelectedEvent(null)}
-                className='cursor-pointer rounded-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white/80 transition hover:border-white/40 hover:text-white'
-              >
-                Stäng
-              </button>
-            </div>
 
-            <h4 id='timeline-modal-title' className='mt-3 font-display text-2xl font-bold text-white'>
-              {selectedEvent.title}
-            </h4>
-            <p className='mt-3 text-sm leading-relaxed text-white/85'>{selectedEvent.summary}</p>
-          </div>
-        </div>
-      )}
+              <h4 id='timeline-modal-title' className='mt-3 font-display text-2xl font-bold text-white'>
+                {selectedEvent.title}
+              </h4>
+              <p className='mt-3 text-sm leading-relaxed text-white/85'>{selectedEvent.summary}</p>
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
