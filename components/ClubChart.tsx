@@ -23,7 +23,9 @@ function LeaderBadge({ node }: { node: ClubRoleNode }) {
 function RoleCard({ node, emphasized = false, compact = false }: { node: ClubRoleNode; emphasized?: boolean; compact?: boolean }) {
   return (
     <div
-      className={`w-full rounded-lg text-center transition ${compact ? 'border border-white/10 bg-white/3 px-4 py-3' : 'p-4'} ${
+      className={`flex h-full w-full flex-col justify-between rounded-lg text-center transition ${
+        compact ? 'border border-white/10 bg-white/3 px-4 py-3' : 'p-4'
+      } ${
         emphasized
           ? 'border border-accent bg-white/6 ring-1 ring-accent/40'
           : !compact
@@ -31,19 +33,23 @@ function RoleCard({ node, emphasized = false, compact = false }: { node: ClubRol
             : ''
       }`}
     >
-      {!compact && (
-        <div className={`text-[11px] font-semibold tracking-wider uppercase ${emphasized ? 'text-accent' : 'text-white/60'}`}>{node.eyebrow}</div>
-      )}
+      <div>
+        {!compact && (
+          <div className={`text-[11px] font-semibold tracking-wider uppercase ${emphasized ? 'text-accent' : 'text-white/60'}`}>{node.eyebrow}</div>
+        )}
 
-      <h3 className={`font-display font-bold text-white ${compact ? 'text-sm' : 'mt-1 text-lg'}`}>{node.role}</h3>
+        <h3 className={`font-display font-bold text-white ${compact ? 'text-sm' : 'mt-1 text-lg'}`}>{node.role}</h3>
 
-      <div className='mt-1.5 flex flex-wrap items-center justify-center gap-1.5'>
-        <span className={`text-xs font-semibold ${node.person ? 'text-accent' : 'text-white/50'}`}>{node.person ?? 'Ej tillsatt'}</span>
-        <LeaderBadge node={node} />
+        <div className='mt-1.5 flex min-h-6 flex-wrap items-center justify-center gap-1.5'>
+          <span className={`text-xs font-semibold ${node.person ? 'text-accent' : 'text-white/50'}`}>{node.person ?? 'Ej tillsatt'}</span>
+          <LeaderBadge node={node} />
+        </div>
       </div>
 
-      <p className='mt-1 text-xs text-white/65'>{node.description}</p>
-      {node.asOf && <p className='mt-1 text-[10px] text-white/45'>Status per {node.asOf}</p>}
+      <div>
+        <p className='mt-1 text-xs text-white/65'>{node.description}</p>
+        {node.asOf && <p className='mt-1 text-[10px] text-white/45'>Status per {node.asOf}</p>}
+      </div>
     </div>
   );
 }
@@ -59,11 +65,11 @@ export default function ClubChart() {
         </span>
         <h2 className='mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl'>Ledarhierarki i AIK Fotboll</h2>
         <p className='mx-auto mt-2 max-w-2xl text-sm text-white/70'>
-          Förenklad översikt över ansvarskedjan från styrelse ner till den sportsliga ledningen och staben kring herrlaget.
+          Ansvarskedjan från styrelse och VD vidare till gemensam strategi samt parallella grenar för herr- och damlaget.
         </p>
       </div>
 
-      <div className='mx-auto flex max-w-4xl flex-col items-center'>
+      <div className='mx-auto flex max-w-5xl flex-col items-center'>
         <div className='w-full max-w-xs'>
           <RoleCard node={n.board} emphasized />
         </div>
@@ -79,39 +85,70 @@ export default function ClubChart() {
         </div>
 
         <div className='h-6 w-px bg-white/30' />
-        <div className='relative hidden h-px w-full max-w-md bg-white/30 sm:block' />
+        <div className='hidden h-px w-full max-w-3xl bg-white/30 sm:block' />
 
-        <div className='grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8'>
-          <div className='flex flex-col items-center'>
+        {/* Tre pelare: Rekrytering, Strategi, Sportchef Dam */}
+        <div className='grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-3 sm:gap-6'>
+          <div className='flex h-full flex-col items-center'>
             <div className='hidden h-6 w-px bg-white/30 sm:block' />
-            <RoleCard node={n.strategy} />
+            <div className='flex w-full flex-1'>
+              <RoleCard node={n.recruitment} />
+            </div>
           </div>
 
-          <div className='flex flex-col items-center'>
+          <div className='flex h-full flex-col items-center'>
             <div className='hidden h-6 w-px bg-white/30 sm:block' />
-            <RoleCard node={n.recruitment} />
+            <div className='flex w-full flex-1'>
+              <RoleCard node={n.strategy} emphasized />
+            </div>
+          </div>
+
+          <div className='flex h-full flex-col items-center'>
+            <div className='hidden h-6 w-px bg-white/30 sm:block' />
+            <div className='flex w-full flex-1'>
+              <RoleCard node={n.womensSportDirector} />
+            </div>
           </div>
         </div>
 
-        <div className='hidden w-full max-w-2xl grid-cols-2 gap-8 sm:grid'>
+        {/* Koppling ner till två likvärdiga A-lagsgrenar */}
+        <div className='hidden w-full grid-cols-3 gap-6 sm:grid'>
           <div className='flex justify-center'>
             <div className='h-6 w-px bg-white/30' />
           </div>
           <div className='flex justify-center'>
+            <div className='h-6 w-px border-l border-dashed border-accent/60' />
+          </div>
+          <div className='flex justify-center'>
             <div className='h-6 w-px bg-white/30' />
           </div>
         </div>
-        <div className='hidden h-px w-full max-w-md bg-white/30 sm:block' />
-        <div className='h-6 w-px bg-white/30' />
+        <div className='hidden h-px w-full max-w-3xl bg-white/30 sm:block' />
 
-        <div className='w-full max-w-xs'>
-          <RoleCard node={n.headCoach} />
-        </div>
+        <div className='grid w-full grid-cols-1 items-stretch gap-6 sm:grid-cols-2 sm:gap-8'>
+          {/* Herrgren */}
+          <div className='flex h-full flex-col items-center'>
+            <div className='hidden h-6 w-px bg-white/30 sm:block' />
+            <div className='flex w-full flex-1'>
+              <RoleCard node={n.headCoach} />
+            </div>
+            <div className='h-5 w-px bg-white/30' />
+            <div className='w-full'>
+              <RoleCard node={n.assistants} compact />
+            </div>
+          </div>
 
-        <div className='h-6 w-px bg-white/30' />
-
-        <div className='w-full max-w-xs'>
-          <RoleCard node={n.assistants} compact />
+          {/* Damgren */}
+          <div className='flex h-full flex-col items-center'>
+            <div className='hidden h-6 w-px bg-white/30 sm:block' />
+            <div className='flex w-full flex-1'>
+              <RoleCard node={n.womensHeadCoach} />
+            </div>
+            <div className='h-5 w-px bg-white/30' />
+            <div className='w-full'>
+              <RoleCard node={n.womensAssistants} compact />
+            </div>
+          </div>
         </div>
       </div>
     </section>
