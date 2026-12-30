@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 
 export type TimelineCategory = 'Klubbledning' | 'Huvudtränare' | 'Sportslig ledning' | 'Scouting' | 'Styrelse';
+export type TimelineSquad = 'herr' | 'dam' | 'gemensam';
 
 export interface TimelineEvent {
   id: string;
@@ -11,6 +12,7 @@ export interface TimelineEvent {
   title: string;
   summary: string;
   category: TimelineCategory;
+  squad?: TimelineSquad;
   type?: 'appointment' | 'departure' | 'other';
 }
 
@@ -21,9 +23,15 @@ interface TimelineProps {
 }
 
 const CATEGORIES: Array<'Alla' | TimelineCategory> = ['Alla', 'Styrelse', 'Klubbledning', 'Sportslig ledning', 'Huvudtränare'];
+const SQUAD_FILTERS: Array<{ value: 'Alla' | 'herr' | 'dam'; label: string }> = [
+  { value: 'Alla', label: 'Alla' },
+  { value: 'herr', label: 'Herr' },
+  { value: 'dam', label: 'Dam' },
+];
 
 export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: TimelineProps) {
   const [selectedCategory, setSelectedCategory] = useState<'Alla' | TimelineCategory>('Alla');
+  const [selectedSquad, setSelectedSquad] = useState<'Alla' | 'herr' | 'dam'>('Alla');
   const [activeYear, setActiveYear] = useState<number>(startYear);
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
 
@@ -36,7 +44,12 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
     const map = new Map<number, TimelineEvent[]>();
     for (const y of years) map.set(y, []);
 
-    const filtered = selectedCategory === 'Alla' ? events : events.filter((e) => e.category === selectedCategory);
+    const filtered = events.filter((e) => {
+      const matchesCategory = selectedCategory === 'Alla' || e.category === selectedCategory;
+      const squad = e.squad ?? 'herr';
+      const matchesSquad = selectedSquad === 'Alla' || squad === 'gemensam' || squad === selectedSquad;
+      return matchesCategory && matchesSquad;
+    });
 
     for (const ev of filtered) {
       if (!map.has(ev.year)) continue;
@@ -48,7 +61,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
     }
 
     return map;
-  }, [events, years, selectedCategory]);
+  }, [events, years, selectedCategory, selectedSquad]);
 
   const scrollToYear = (year: number) => {
     setActiveYear(year);
@@ -108,22 +121,42 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
         </div>
       </div>
 
-      {/* Cateogory-filter */}
-      <div className='flex flex-wrap items-center gap-2'>
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type='button'
-            onClick={() => setSelectedCategory(cat)}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-              selectedCategory === cat
-                ? 'border-ink bg-anthracite text-accent'
-                : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+      {/* Category-filter + compact squad switch on the same row */}
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <div className='flex flex-wrap items-center gap-2'>
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type='button'
+              onClick={() => setSelectedCategory(cat)}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                selectedCategory === cat
+                  ? 'border-ink bg-anthracite text-accent'
+                  : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div role='group' aria-label='Filtrera på lag' className='inline-flex items-center rounded-full border border-line bg-surface p-0.5'>
+          {SQUAD_FILTERS.map((item) => {
+            const active = selectedSquad === item.value;
+            return (
+              <button
+                key={item.value}
+                type='button'
+                onClick={() => setSelectedSquad(item.value)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  active ? 'bg-anthracite text-accent' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Horizontal timeline in anthracit */}
@@ -168,6 +201,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                   ) : (
                     yearEvents.map((ev) => {
                       const isSelected = selectedEvent?.id === ev.id;
+                      const squad = ev.squad ?? 'herr';
                       return (
                         <button
                           key={ev.id}
@@ -181,7 +215,15 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                         >
                           <div className='flex items-center justify-between gap-2 text-[11px] text-white/65'>
                             <span>{ev.date}</span>
-                            <span className='rounded bg-white/10 px-1.5 py-0.5 font-medium text-white/90'>{ev.category}</span>
+                            <div className='flex items-center gap-1.5'>
+                              {squad === 'dam' && (
+                                <span className='rounded border border-accent/40 bg-accent/15 px-1.5 py-0.5 font-semibold text-accent'>Dam</span>
+                              )}
+                              {squad === 'herr' && (
+                                <span className='rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-medium text-white/80'>Herr</span>
+                              )}
+                              <span className='rounded bg-white/10 px-1.5 py-0.5 font-medium text-white/90'>{ev.category}</span>
+                            </div>
                           </div>
                           <h3 className='mt-1.5 font-display text-base font-semibold text-white'>{ev.title}</h3>
                           <p className='mt-1 line-clamp-2 text-xs leading-relaxed text-white/70'>{ev.summary}</p>
@@ -204,6 +246,12 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
               <span>{selectedEvent.date}</span>
               <span>•</span>
               <span className='text-accent'>{selectedEvent.category}</span>
+              {selectedEvent.squad && selectedEvent.squad !== 'gemensam' && (
+                <>
+                  <span>•</span>
+                  <span className='uppercase text-white/80'>{selectedEvent.squad}</span>
+                </>
+              )}
             </div>
             <h4 className='mt-1 font-display text-xl font-bold text-white'>{selectedEvent.title}</h4>
             <p className='mt-2 max-w-3xl text-sm leading-relaxed text-white/80'>{selectedEvent.summary}</p>
