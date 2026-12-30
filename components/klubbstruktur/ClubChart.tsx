@@ -88,7 +88,7 @@ export default function ClubChart() {
         <div className='hidden h-px w-full max-w-3xl bg-white/30 sm:block' />
 
         {/* Tre pelare: Rekrytering, Strategi, Sportchef Dam */}
-        <div className='grid w-full grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-5'>
+        <div className='grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-3 sm:gap-5'>
           <div className='flex h-full flex-col items-center'>
             <div className='hidden h-4 w-px bg-white/30 sm:block' />
             <div className='flex w-full flex-1'>
@@ -112,7 +112,7 @@ export default function ClubChart() {
         </div>
 
         {/* Koppling ner till två likvärdiga A-lagsgrenar */}
-        <div className='hidden w-full grid-cols-3 gap-5 sm:grid'>
+        <div className='mt-3 hidden w-full grid-cols-3 gap-5 sm:mt-0 sm:grid'>
           <div className='flex justify-center'>
             <div className='h-4 w-px bg-white/30' />
           </div>
@@ -125,7 +125,7 @@ export default function ClubChart() {
         </div>
         <div className='hidden h-px w-full max-w-3xl bg-white/30 sm:block' />
 
-        <div className='grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-7'>
+        <div className='mt-3 grid w-full grid-cols-1 items-stretch gap-4 sm:mt-0 sm:grid-cols-2 sm:gap-7'>
           {/* Herrgren */}
           <div className='flex h-full flex-col items-center'>
             <div className='hidden h-4 w-px bg-white/30 sm:block' />
