@@ -1,9 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import EquityChart from '@/components/EquityChart';
 import EquityHistorySection from '@/components/EquityHistorySection';
 import LeagueEconomyMatrix from '@/components/LeagueEconomyMatrix';
 import { allsvenskanStandings, equityData, leaguePersonnelCostHistory, transferVsOperationsData } from '@/data/economyData';
 import TransferVsOperationsChart from '@/components/TransfersVsOperationsChart';
+
+export const metadata: Metadata = {
+  title: 'Ekonomi',
+  description: 'Utvecklingen av AIK Fotboll AB:s egna kapital över tid, transfernetto och jämförelser mot Allsvenskan.',
+};
 
 function formatMkr(value: number): string {
   return `${value.toFixed(1).replace('.', ',')} Mkr`;
@@ -18,7 +24,7 @@ export default function EkonomiPage() {
   const peak = equityData.length > 0 ? equityData.reduce((max, row) => (row.equityMkr > max.equityMkr ? row : max)) : null;
 
   return (
-    <main className='min-h-screen'>
+    <div className='min-h-screen'>
       <div className='mx-auto max-w-6xl space-y-8 px-6 py-12 pb-16 sm:py-16'>
         {/* Page header */}
         <div className='flex flex-wrap items-start justify-between gap-4'>
@@ -107,6 +113,6 @@ export default function EkonomiPage() {
           </p>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

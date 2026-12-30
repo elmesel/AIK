@@ -16,12 +16,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'AIK · Arkiv & analys',
+    default: 'AIK',
     template: '%s | AIK',
   },
-  description: 'Oberoende, datadriven AIK-översikt med klubbstruktur, ekonomi, transfers och spelarkarta.',
+  description: 'AIK fansida med klubbstruktur, ekonomi, transfers och spelarkarta.',
   openGraph: {
-    siteName: 'AIK · Arkiv & analys',
+    siteName: 'AIK',
     locale: 'sv_SE',
     type: 'website',
   },

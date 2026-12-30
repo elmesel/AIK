@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad } from '@/data/squad';
 import {
@@ -7,6 +8,11 @@ import {
   DEFAULT_REFERENCE_DATE_ISO,
 } from '@/lib/squadMetrics';
 import { SquadTable } from '@/components/SquadTable';
+
+export const metadata: Metadata = {
+  title: 'Trupper',
+  description: 'Truppstruktur, akademiandel, kontraktslägen, uppskattade marknadsvärden och spelarlistor för AIK Fotboll AB.',
+};
 
 function formatEurMillions(value: number): string {
   return `${(value / 1_000_000).toLocaleString('sv-SE', {
@@ -34,7 +40,7 @@ export default function TrupperPage() {
   const womenNationalityRows = [womenNationalityContracts.swedenOnly, womenNationalityContracts.dualWithSweden, womenNationalityContracts.nonSwedish];
 
   return (
-    <main className='min-h-screen'>
+    <div className='min-h-screen'>
       <div className='mx-auto max-w-6xl space-y-8 px-6 py-12 pb-16 sm:py-16'>
         {/* Sidhuvud */}
         <header className='flex flex-wrap items-start justify-between gap-4'>
@@ -326,6 +332,6 @@ export default function TrupperPage() {
           </p>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad, type SquadGender } from '../../data/squad';
 import { annualTransferSummaries, transferRecords } from '../../data/transferHistory';
@@ -5,6 +6,11 @@ import { calculateSquadMetrics, calculateYouthContractMetrics } from '../../lib/
 import { TransferHistorySection } from '../../components/TransferHistorySection';
 import { TransfersTableSection } from '../../components/TransfersTableSection';
 import { ContractRiskPanel, type ContractRiskPlayer } from '../../components/ContractRiskSection';
+
+export const metadata: Metadata = {
+  title: 'Transfers',
+  description: 'Officiell truppsammansättning, kontraktsstruktur, transfernetto och verifierade övergångar för AIK Fotboll AB.',
+};
 
 function formatMsek(value: number | null): string {
   if (value === null) return '–';
@@ -115,7 +121,7 @@ export default function TransfersPage() {
   const latestNetClassName = latestNet !== null && latestNet >= 0 ? 'text-accent' : 'text-rose-400';
 
   return (
-    <main className='min-h-screen'>
+    <div className='min-h-screen'>
       <div className='mx-auto max-w-6xl space-y-8 px-6 py-12 pb-16 sm:py-16'>
         {/* Sidhuvud */}
         <header className='flex flex-wrap items-start justify-between gap-4'>
@@ -288,6 +294,6 @@ export default function TransfersPage() {
           </p>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import Timeline from '@/components/Timeline';
 import { timelineEvents } from '@/data/timelineEvents';
 
 export const metadata: Metadata = {
-  title: 'Klubbstruktur AIK Fotboll',
+  title: 'Klubbstruktur',
   description: 'Ansvarskedjan i AIK Fotboll följt av betydande ledarförändringar, tillsättningar och statistik 2021–2026.',
   openGraph: {
     title: 'Klubbstruktur AIK Fotboll',
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default function KlubbstrukturPage() {
   return (
     <div className='min-h-screen scroll-smooth'>
       <div className='mx-auto max-w-6xl px-6 py-12 sm:py-16'>

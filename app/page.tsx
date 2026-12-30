@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Start',
+  description: 'Översikt över AIK Fotboll med klubbstruktur, ekonomi, transfers, trupper och spelarkarta.',
+};
 
 const sections = [
   {
@@ -29,7 +35,7 @@ const sections = [
 
 export default function HomePage() {
   return (
-    <main className='min-h-screen'>
+    <div className='min-h-screen'>
       <div className='mx-auto max-w-6xl px-6 py-12 pb-16 sm:py-16'>
         <section className='rounded-2xl border border-white/10 bg-anthracite p-7 text-white shadow-sm sm:p-10'>
           <span className='inline-block rounded-full bg-[#facc15] px-3 py-1 text-[11px] font-bold tracking-wider text-[#1f2328] uppercase'>
@@ -82,6 +88,6 @@ export default function HomePage() {
           ))}
         </section>
       </div>
-    </main>
+    </div>
   );
 }
