@@ -25,7 +25,7 @@ export default function Footer() {
             <span className='bg-accent px-2.5 py-0.5 text-2xl font-extrabold tracking-tight text-ink transition group-hover:brightness-105'>AIK</span>
           </Link>
 
-          <p className='mt-4 max-w-sm text-sm leading-relaxed text-white/70'>En AIK-sida med siffror, trupper, transfers och AIK-karta.</p>
+          <p className='mt-4 max-w-sm text-sm leading-relaxed text-white/70'>En AIK-sida med siffror, trupper, transfers och karta.</p>
 
           <div className='mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70'>
             <span className='h-2 w-2 rounded-full bg-accent' />
