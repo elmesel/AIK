@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export type TimelineCategory = 'Klubbledning' | 'Huvudtränare' | 'Sportslig ledning' | 'Scouting' | 'Styrelse';
 export type TimelineSquad = 'herr' | 'dam' | 'gemensam';
@@ -28,6 +28,11 @@ const SQUAD_FILTERS: Array<{ value: 'Alla' | 'herr' | 'dam'; label: string }> = 
   { value: 'herr', label: 'Herr' },
   { value: 'dam', label: 'Dam' },
 ];
+
+const SQUAD_LABEL: Record<Exclude<TimelineSquad, 'gemensam'>, string> = {
+  herr: 'Herr',
+  dam: 'Dam',
+};
 
 export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: TimelineProps) {
   const [selectedCategory, setSelectedCategory] = useState<'Alla' | TimelineCategory>('Alla');
@@ -63,6 +68,17 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
     return map;
   }, [events, years, selectedCategory, selectedSquad]);
 
+  useEffect(() => {
+    if (!selectedEvent) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedEvent(null);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedEvent]);
+
   const scrollToYear = (year: number) => {
     setActiveYear(year);
     const container = trackRef.current;
@@ -92,7 +108,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                 key={year}
                 type='button'
                 onClick={() => scrollToYear(year)}
-                className={`rounded-md border px-3 py-1.5 text-sm font-medium transition ${
+                className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium transition ${
                   isActive ? 'border-accent-dark bg-accent text-ink' : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
                 }`}
               >
@@ -107,14 +123,14 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
           <button
             type='button'
             onClick={() => scrollByAmount(-520)}
-            className='rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
+            className='cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
           >
             ← Bakåt
           </button>
           <button
             type='button'
             onClick={() => scrollByAmount(520)}
-            className='rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
+            className='cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/40'
           >
             Framåt →
           </button>
@@ -129,7 +145,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
               key={cat}
               type='button'
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
                 selectedCategory === cat
                   ? 'border-ink bg-anthracite text-accent'
                   : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
@@ -148,7 +164,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                 key={item.value}
                 type='button'
                 onClick={() => setSelectedSquad(item.value)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
                   active ? 'bg-anthracite text-accent' : 'text-muted hover:text-ink'
                 }`}
               >
@@ -207,7 +223,7 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                           key={ev.id}
                           type='button'
                           onClick={() => setSelectedEvent(ev)}
-                          className={`block w-full rounded-lg border p-3.5 text-left transition ${
+                          className={`group block w-full cursor-pointer rounded-lg border p-3.5 text-left transition ${
                             isSelected
                               ? 'border-accent bg-white/10 ring-1 ring-accent'
                               : 'border-white/10 bg-white/4 hover:border-white/25 hover:bg-white/8'
@@ -227,6 +243,9 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
                           </div>
                           <h3 className='mt-1.5 font-display text-base font-semibold text-white'>{ev.title}</h3>
                           <p className='mt-1 line-clamp-2 text-xs leading-relaxed text-white/70'>{ev.summary}</p>
+                          <span className='mt-2 inline-block text-[11px] font-medium text-accent/80 transition group-hover:translate-x-0.5 group-hover:text-accent'>
+                            Läs mer →
+                          </span>
                         </button>
                       );
                     })
@@ -238,31 +257,56 @@ export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: T
         </div>
       </div>
 
-      {/* Detailed view in antracit with yellow left edge */}
+      {/* Modal detail view */}
       {selectedEvent && (
-        <div className='flex items-start justify-between gap-4 rounded-xl border-l-4 border-accent bg-anthracite p-5 text-white shadow-sm'>
-          <div>
-            <div className='flex items-center gap-2 text-xs font-semibold text-white/70'>
-              <span>{selectedEvent.date}</span>
-              <span>•</span>
-              <span className='text-accent'>{selectedEvent.category}</span>
-              {selectedEvent.squad && selectedEvent.squad !== 'gemensam' && (
-                <>
-                  <span>•</span>
-                  <span className='uppercase text-white/80'>{selectedEvent.squad}</span>
-                </>
-              )}
-            </div>
-            <h4 className='mt-1 font-display text-xl font-bold text-white'>{selectedEvent.title}</h4>
-            <p className='mt-2 max-w-3xl text-sm leading-relaxed text-white/80'>{selectedEvent.summary}</p>
-          </div>
-          <button
-            type='button'
-            onClick={() => setSelectedEvent(null)}
-            className='rounded-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white/80 transition hover:border-white/40 hover:text-white'
+        <div
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='timeline-modal-title'
+          onClick={() => setSelectedEvent(null)}
+          style={{ animation: 'modalBackdropIn 180ms ease-out both' }}
+          className='fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs motion-reduce:animate-none'
+        >
+          <div
+            key={selectedEvent.id}
+            onClick={(e) => e.stopPropagation()}
+            style={{ animation: 'modalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both' }}
+            className='w-full max-w-2xl rounded-xl border-l-4 border-accent bg-anthracite p-6 text-white shadow-xl motion-reduce:animate-none'
           >
-            Stäng
-          </button>
+            <div className='flex items-start justify-between gap-4'>
+              <div className='flex flex-wrap items-center gap-2 text-xs font-semibold text-white/70'>
+                <span>{selectedEvent.date}</span>
+                <span>•</span>
+                <span className='text-accent'>{selectedEvent.category}</span>
+                {selectedEvent.squad && selectedEvent.squad !== 'gemensam' && (
+                  <>
+                    <span>•</span>
+                    <span
+                      className={`rounded border px-2 py-0.5 text-[11px] uppercase ${
+                        selectedEvent.squad === 'dam'
+                          ? 'border-accent/40 bg-accent/15 font-semibold text-accent'
+                          : 'border-white/20 bg-white/10 font-medium text-white/90'
+                      }`}
+                    >
+                      {SQUAD_LABEL[selectedEvent.squad]}
+                    </span>
+                  </>
+                )}
+              </div>
+              <button
+                type='button'
+                onClick={() => setSelectedEvent(null)}
+                className='cursor-pointer rounded-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white/80 transition hover:border-white/40 hover:text-white'
+              >
+                Stäng
+              </button>
+            </div>
+
+            <h4 id='timeline-modal-title' className='mt-3 font-display text-2xl font-bold text-white'>
+              {selectedEvent.title}
+            </h4>
+            <p className='mt-3 text-sm leading-relaxed text-white/85'>{selectedEvent.summary}</p>
+          </div>
         </div>
       )}
     </section>

@@ -24,9 +24,44 @@ body {
   font-family: var(--font-sans);
 }
 
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  @keyframes modalBackdropIn {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes modalPanelIn {
+    from,
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
