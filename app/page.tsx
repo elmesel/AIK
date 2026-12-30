@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'AIK',
   },
-  description: 'Inofficiell AIK-sida med klubbstruktur, ekonomi, transfers, trupper och karta.',
+  description: 'Inofficiell AIK-sida med klubbstruktur, ekonomi, transfers, trupper och karta',
   openGraph: {
     title: 'AIK',
     description: 'Klubbstruktur, ekonomi, transfers, trupper och spelarkarta samlat på ett ställe.',
@@ -52,25 +52,24 @@ export default function HomePage() {
       <section className='relative overflow-hidden rounded-2xl border border-white/10 border-l-4 border-l-accent bg-anthracite p-7 text-white shadow-sm sm:p-12'>
         <div className='flex flex-wrap items-center gap-3'>
           <span className='rounded-md bg-accent px-2.5 py-0.5 text-xs font-extrabold tracking-wider text-ink uppercase'>AIK</span>
-          <span className='text-xs font-medium tracking-wider text-white/60 uppercase'>Inofficiell sida</span>
         </div>
 
         <h1 className='font-display mt-5 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl'>Vid sidan av planen</h1>
 
-        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>Klubbstruktur, ekonomi, trupper, transfers och karta.</p>
+        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>Klubbstruktur, ekonomi, trupper, transfers och karta</p>
 
         <div className='mt-7 flex flex-wrap items-center gap-3'>
           <Link
-            href='/aik-i-varlden'
+            href='/ekonomi'
             className='rounded-lg bg-accent px-5 py-2.5 text-sm font-extrabold text-ink transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
           >
-            Öppna spelarkartan
+            Se ekonomi
           </Link>
           <Link
-            href='/ekonomi'
+            href='/aik-i-varlden'
             className='rounded-lg border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
           >
-            Se ekonomi
+            Öppna spelarkartan
           </Link>
         </div>
 
