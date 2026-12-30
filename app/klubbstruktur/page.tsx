@@ -6,22 +6,22 @@ import { timelineEvents } from '@/data/timelineEvents';
 
 export const metadata: Metadata = {
   title: 'Klubbstruktur AIK Fotboll',
-  description: 'Ansvarskedjan i herrlaget följt av betydande ledarförändringar och tillsättningar 2021–2026.',
+  description: 'Ansvarskedjan i AIK Fotboll följt av betydande ledarförändringar, tillsättningar och statistik 2021–2026.',
   openGraph: {
     title: 'Klubbstruktur AIK Fotboll',
-    description: 'Ansvarskedjan i herrlaget följt av betydande ledarförändringar och tillsättningar 2021–2026.',
+    description: 'Ansvarskedjan i AIK Fotboll följt av betydande ledarförändringar, tillsättningar och statistik 2021–2026.',
   },
 };
 
 export default function Home() {
   return (
-    <main className='min-h-screen scroll-smooth'>
+    <div className='min-h-screen scroll-smooth'>
       <div className='mx-auto max-w-6xl px-6 py-12 sm:py-16'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <h1 className='font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl'>Klubbstruktur AIK Fotboll</h1>
             <p className='mt-4 max-w-2xl text-lg text-muted'>
-              Ansvarskedjan i herrlaget följt av betydande ledarförändringar och tillsättningar 2021–2026.
+              Ansvarskedjan i AIK Fotboll följt av betydande ledarförändringar och tillsättningar 2021–2026.
             </p>
           </div>
 
@@ -41,7 +41,9 @@ export default function Home() {
           <div className='flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <h2 className='font-display text-3xl font-extrabold tracking-tight text-ink'>Tidslinje AIK 2021–2026</h2>
-              <p className='mt-1.5 max-w-2xl text-sm text-muted'>Betydande ledarförändringar inom AIK fotboll herr från 2021 och framåt.</p>
+              <p className='mt-1.5 max-w-2xl text-sm text-muted'>
+                Betydande ledarförändringar inom AIK Fotboll – herr, dam och gemensamt – från 2021 och framåt.
+              </p>
             </div>
           </div>
 
@@ -49,6 +51,6 @@ export default function Home() {
           <StatsSummary events={timelineEvents} />
         </section>
       </div>
-    </main>
+    </div>
   );
 }

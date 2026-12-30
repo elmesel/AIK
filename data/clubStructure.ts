@@ -64,7 +64,7 @@ export const clubStructureNodes: Record<ClubStructureKey, ClubRoleNode> = {
   },
   womensSportDirector: {
     id: 'womensSportDirector',
-    eyebrow: 'Damfotboll',
+    eyebrow: 'Sportchef',
     role: 'Sportchef',
     person: 'Zinar Spindari',
     status: 'current',
