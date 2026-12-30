@@ -29,7 +29,7 @@ const sections = [
   {
     title: 'Transfers',
     tag: 'Fönster',
-    description: 'Netto från rapporter och övergångar.',
+    description: 'Transfernetto från rapporter och övergångar.',
     href: '/transfers',
   },
   {
@@ -41,7 +41,7 @@ const sections = [
   {
     title: 'AIK i världen',
     tag: 'Karta',
-    description: 'Ursprung, ungdomsvägar, sköldkluster och platser kopplade till AIK.',
+    description: 'Spelare, ungdomsvägar och platser kopplade till AIK.',
     href: '/aik-i-varlden',
   },
 ];
@@ -77,7 +77,7 @@ export default function HomePage() {
         <dl className='mt-10 grid grid-cols-1 gap-3 border-t border-white/15 pt-6 sm:grid-cols-3'>
           <div className='rounded-xl border border-white/10 bg-black/20 p-4'>
             <dt className='text-[11px] font-semibold tracking-wider text-white/55 uppercase'>Karta</dt>
-            <dd className='mt-1 text-sm font-bold text-white'>Ursprung &amp; platser</dd>
+            <dd className='mt-1 text-sm font-bold text-white'>Spelare &amp; platser</dd>
           </div>
           <div className='rounded-xl border border-white/10 bg-black/20 p-4'>
             <dt className='text-[11px] font-semibold tracking-wider text-white/55 uppercase'>Ekonomi</dt>
