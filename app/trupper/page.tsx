@@ -7,7 +7,7 @@ import {
   calculateYouthContractMetrics,
   DEFAULT_REFERENCE_DATE_ISO,
 } from '@/lib/squadMetrics';
-import { SquadTable } from '@/components/SquadTable';
+import { SquadTable } from '@/components/trupper/SquadTable';
 
 export const metadata: Metadata = {
   title: 'Trupper',

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { PositionRole, SquadPlayer } from '@/data/squad';
 import { monthsRemainingIso } from '@/lib/squadMetrics';
-import { NationalityBadges } from './CountryFlag';
+import { NationalityBadges } from '../CountryFlag';
 
 type SortKey = 'position' | 'contractUntil' | 'marketValueEur' | 'name';
 

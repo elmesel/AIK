@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { FeeSourceType, TransferDirection, TransferRecord } from '../data/transferHistory';
+import type { FeeSourceType, TransferDirection, TransferRecord } from '../../data/transferHistory';
 
 type DirectionFilter = 'all' | TransferDirection;
 type YearFilter = 'all' | string;

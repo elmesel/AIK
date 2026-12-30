@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import ClubChart from '@/components/ClubChart';
-import StatsSummary from '@/components/StatsSummary';
-import Timeline from '@/components/Timeline';
+import ClubChart from '@/components/klubbstruktur/ClubChart';
+import StatsSummary from '@/components/klubbstruktur/StatsSummary';
+import Timeline from '@/components/klubbstruktur/Timeline';
 import { timelineEvents } from '@/data/timelineEvents';
 
 export const metadata: Metadata = {

@@ -1,4 +1,4 @@
-import { type TimelineEvent } from '@/components/Timeline';
+import { type TimelineEvent } from '@/components/klubbstruktur/Timeline';
 
 interface StatsSummaryProps {
   events: TimelineEvent[];

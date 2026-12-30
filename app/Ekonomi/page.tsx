@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import EquityChart from '@/components/EquityChart';
-import EquityHistorySection from '@/components/EquityHistorySection';
-import LeagueEconomyMatrix from '@/components/LeagueEconomyMatrix';
+import EquityChart from '@/components/ekonomi/EquityChart';
+import EquityHistorySection from '@/components/ekonomi/EquityHistorySection';
+import LeagueEconomyMatrix from '@/components/ekonomi/LeagueEconomyMatrix';
 import { allsvenskanStandings, equityData, leaguePersonnelCostHistory, transferVsOperationsData } from '@/data/economyData';
-import TransferVsOperationsChart from '@/components/TransfersVsOperationsChart';
+import TransferVsOperationsChart from '@/components/ekonomi/TransfersVsOperationsChart';
 
 export const metadata: Metadata = {
   title: 'Ekonomi',

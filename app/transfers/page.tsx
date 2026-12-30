@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { aikMenSquad, aikWomenSquad, type SquadGender } from '../../data/squad';
 import { annualTransferSummaries, transferRecords } from '../../data/transferHistory';
 import { calculateSquadMetrics, calculateYouthContractMetrics } from '../../lib/squadMetrics';
-import { TransferHistorySection } from '../../components/TransferHistorySection';
-import { TransfersTableSection } from '../../components/TransfersTableSection';
-import { ContractRiskPanel, type ContractRiskPlayer } from '../../components/ContractRiskSection';
+import { TransferHistorySection } from '@/components/transfers/TransferHistorySection';
+import { TransfersTableSection } from '@/components/transfers/TransfersTableSection';
+import { ContractRiskPanel, type ContractRiskPlayer } from '@/components/transfers/ContractRiskSection';
 
 export const metadata: Metadata = {
   title: 'Transfers',

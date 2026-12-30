@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { AnnualTransferSummary } from '../data/transferHistory';
+import type { AnnualTransferSummary } from '@/data/transferHistory';
 
 interface TransferHistorySectionProps {
   summaries: AnnualTransferSummary[];

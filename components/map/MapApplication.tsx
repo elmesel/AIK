@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L, { type Layer, type LayerGroup, type Map as LeafletMap } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
@@ -138,12 +138,14 @@ export default function MapApplication({ players }: MapApplicationProps) {
     mapRef.current?.flyTo(DEFAULT_CENTER, savedZoom, { duration: 0.5 });
   };
 
-  const selectLandmark = (landmark: AIKLandmark, zoom = LANDMARK_ZOOM) => {
-    captureCurrentZoom();
+  const selectLandmark = useCallback((landmark: AIKLandmark, zoom = LANDMARK_ZOOM) => {
+    if (mapRef.current) {
+      setSavedZoom(mapRef.current.getZoom());
+    }
     setActivePlayer(null);
     setActiveLandmark(landmark);
     mapRef.current?.flyTo(landmark.coordinates, zoom, { duration: 0.6 });
-  };
+  }, []);
 
   const resetFilters = () => {
     setSelectedSquad('Alla');
@@ -248,7 +250,7 @@ export default function MapApplication({ players }: MapApplicationProps) {
       });
       marker.addTo(layer);
     });
-  }, []);
+  }, [selectLandmark]);
 
   // Uppdatera spelarmarkörer i klustergruppen
   useEffect(() => {

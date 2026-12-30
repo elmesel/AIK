@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { SquadGender } from '../data/squad';
+import type { SquadGender } from '@/data/squad';
 
 export interface ContractRiskPlayer {
   id: string;

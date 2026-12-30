@@ -57,7 +57,7 @@ export default function HomePage() {
 
         <h1 className='font-display mt-5 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl'>Vid sidan av planen.</h1>
 
-        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>Ekonomi, trupper, affärer och karta.</p>
+        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>Klubbstruktur, ekonomi, trupper, transfers och karta.</p>
 
         <div className='mt-7 flex flex-wrap items-center gap-3'>
           <Link

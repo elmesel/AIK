@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 export type TimelineCategory = 'Klubbledning' | 'Huvudtränare' | 'Sportslig ledning' | 'Scouting' | 'Styrelse';
@@ -35,21 +35,24 @@ const SQUAD_LABEL: Record<Exclude<TimelineSquad, 'gemensam'>, string> = {
   dam: 'Dam',
 };
 
+const emptySubscribe = () => () => {};
+
 export default function Timeline({ events, startYear = 2021, yearsCount = 6 }: TimelineProps) {
   const [selectedCategory, setSelectedCategory] = useState<'Alla' | TimelineCategory>('Alla');
   const [selectedSquad, setSelectedSquad] = useState<'Alla' | 'herr' | 'dam'>('Alla');
   const [activeYear, setActiveYear] = useState<number>(startYear);
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
-  const [mounted, setMounted] = useState(false);
+
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const yearRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const years = useMemo(() => Array.from({ length: yearsCount }, (_, idx) => startYear + idx), [startYear, yearsCount]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const eventsByYear = useMemo(() => {
     const map = new Map<number, TimelineEvent[]>();
