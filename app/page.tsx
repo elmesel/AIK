@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'AIK',
   },
-  description: 'Enkel AIK-sida med klubbstruktur, ekonomi, transfers, trupper och spelarkarta.',
+  description: 'Inofficiell AIK-sida med klubbstruktur, ekonomi, transfers, trupper och karta.',
   openGraph: {
     title: 'AIK',
     description: 'Klubbstruktur, ekonomi, transfers, trupper och spelarkarta samlat på ett ställe.',
@@ -29,7 +29,7 @@ const sections = [
   {
     title: 'Transfers',
     tag: 'Fönster',
-    description: 'Netto från rapporter och kurerade övergångar utan gissningar.',
+    description: 'Netto från rapporter och övergångar.',
     href: '/transfers',
   },
   {
@@ -55,11 +55,9 @@ export default function HomePage() {
           <span className='text-xs font-medium tracking-wider text-white/60 uppercase'>Inofficiell sida</span>
         </div>
 
-        <h1 className='font-display mt-5 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl'>Siffror, trupper, transfers och karta.</h1>
+        <h1 className='font-display mt-5 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl'>Vid sidan av planen.</h1>
 
-        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>
-          Raka genomgångar byggda på rapporter, koordinater och egna noteringar.
-        </p>
+        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base'>Ekonomi, trupper, affärer och karta.</p>
 
         <div className='mt-7 flex flex-wrap items-center gap-3'>
           <Link
@@ -79,15 +77,15 @@ export default function HomePage() {
         <dl className='mt-10 grid grid-cols-1 gap-3 border-t border-white/15 pt-6 sm:grid-cols-3'>
           <div className='rounded-xl border border-white/10 bg-black/20 p-4'>
             <dt className='text-[11px] font-semibold tracking-wider text-white/55 uppercase'>Karta</dt>
-            <dd className='mt-1 text-sm font-bold text-white'>Spelare &amp; 5 landmärken</dd>
+            <dd className='mt-1 text-sm font-bold text-white'>Ursprung &amp; platser</dd>
           </div>
           <div className='rounded-xl border border-white/10 bg-black/20 p-4'>
             <dt className='text-[11px] font-semibold tracking-wider text-white/55 uppercase'>Ekonomi</dt>
-            <dd className='mt-1 text-sm font-bold text-accent'>Rapportbaserat kapital</dd>
+            <dd className='mt-1 text-sm font-bold text-accent'>Eget kapital &amp; kostnader</dd>
           </div>
           <div className='rounded-xl border border-white/10 bg-black/20 p-4'>
             <dt className='text-[11px] font-semibold tracking-wider text-white/55 uppercase'>Transfers</dt>
-            <dd className='mt-1 text-sm font-bold text-white'>Netto utan påhitt</dd>
+            <dd className='mt-1 text-sm font-bold text-white'>Netto &amp; avtal</dd>
           </div>
         </dl>
       </section>
